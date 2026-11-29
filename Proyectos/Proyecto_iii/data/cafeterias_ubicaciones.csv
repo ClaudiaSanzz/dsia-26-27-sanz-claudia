@@ -1,11 +1,26 @@
-itemId,name,direccion,barrio,distrito,lat,lon,estado
-4763398,Abonavida,"Calle de las Navas de Tolosa, 3",Barrio de los Austrias,Centro,40.4191362,-3.7066935,revisar
-13369492,Acid Cafe,"Calle de la Verónica, 9",Barrio de las Letras,Centro,40.4118780,-3.6949618,revisar
-5992666,Acquolina,"Calle de Velarde, 15",Malasaña,Centro,40.4268129,-3.7036268,revisar
-4086773,Adolfo Dominguez,"Calle de Fuencarral, 5",Chueca,Centro,40.4205231,-3.7015640,revisar
-15575884,Adorado,,,,,,no_encontrado
-21182567,Agrado Cafe,,,,,,no_encontrado
-11871038,Akalanka,Calle del Doce de Octubre,Ibiza,Retiro,40.4157170,-3.6754037,revisar
-17806488,Akela Bar Mirasierra,,,,,,no_encontrado
-2342462,Alma Cafe bar bistro,,,,,,no_encontrado
-15679698,Alma de Pan,,,,,,no_encontrado
+itemId,name,direccion,barrio,distrito,lat,lon,estado,fuente
+4763398,Abonavida,"Calle de las Navas de Tolosa, 3",Barrio de los Austrias,Centro,40.4191362,-3.7066935,revisar,
+13369492,Acid Cafe,"Calle de la Verónica, 9",Barrio de las Letras,Centro,40.411878,-3.6949618,revisar,
+5992666,Acquolina,"Calle de Velarde, 15",Malasaña,Centro,40.4268129,-3.7036268,revisar,
+4086773,Adolfo Dominguez,"Calle de Fuencarral, 5",Chueca,Centro,40.4205231,-3.701564,revisar,
+11871038,Akalanka,Calle del Doce de Octubre,Ibiza,Retiro,40.415717,-3.6754037,revisar,
+15575884,Adorado,,,,,,no_encontrado,Geoapify
+21182567,Agrado Cafe,,,,,,no_encontrado,Geoapify
+17806488,Akela Bar Mirasierra,,,,,,no_encontrado,Geoapify
+2342462,Alma Cafe bar bistro,,,,,,no_encontrado,Geoapify
+15679698,Alma de Pan,,,,,,no_encontrado,Geoapify
+18930235,Almalibre Acai House Madrid,,,,,,no_encontrado,Geoapify
+11923298,Alopeke Centro Infantil,,,,,,no_encontrado,Geoapify
+10086609,Amorino - Corte Ingles Callao,,,,,,no_encontrado,Geoapify
+19332563,AnteLaDuda,,,,,,no_encontrado,Geoapify
+6507879,Anticafe,,,,,,no_encontrado,Geoapify
+2259871,Antigua Pasteleria del Pozo,Calle del Pozo,Sol,Centro,40.416256,-3.7011705,revisar,Geoapify
+13974281,Aroma and Bread,,,,,,no_encontrado,Geoapify
+11908506,Aroma Cafe,"Calle de Ferraz, 77",Moncloa-Aravaca,,40.4321055,-3.7232403,revisar,Geoapify
+23610644,Arquibar De Goya,,,,,,no_encontrado,Geoapify
+5540032,Audrey Bread and Coffee,,,,,,no_encontrado,Geoapify
+21326678,Aura Cafe,,,,,,no_encontrado,Geoapify
+6885282,Autogrill Iberia SL,,,,,,no_encontrado,Geoapify
+10270558,Bajo Cero,"Calle de Bravo Murillo, 275",Tetuán,,40.4600158,-3.6991662,revisar,Geoapify
+18968944,Bamboo Natural Bar,,,,,,no_encontrado,Geoapify
+4587126,Bar Bahia,,,,,,no_encontrado,Geoapify

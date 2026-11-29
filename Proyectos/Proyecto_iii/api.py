@@ -2,6 +2,7 @@
 """API Flask de COFI."""
 
 import logging
+import os
 
 from flask import Flask
 
@@ -77,8 +78,8 @@ app = cafe_api.app
 
 def main():
     app.run(
-        host="127.0.0.1",
-        port=8000,
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", "8000")),
         debug=False
     )
 

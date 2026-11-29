@@ -4,6 +4,7 @@
 import streamlit as st
 
 from web.cliente_api import ClienteAPI
+from web.cafeterias.buscador import mostrar_buscador_interactivo
 
 
 MODOS = {

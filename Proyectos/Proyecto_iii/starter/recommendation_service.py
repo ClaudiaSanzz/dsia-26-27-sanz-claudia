@@ -232,6 +232,151 @@ class RecommendationService:
         )
 
         return ranking
+
+    def recommend_intelligent(self, text, top_n=5):
+        # Cargamos los datos
+        self.load_data()
+
+        # Interpretamos la petición del usuario
+        preferences = self.ai.extract_preferences(text)
+
+        if not preferences:
+            return {
+                "recommendations": [],
+                "preferences": []
+            }
+
+        # Buscamos cafeterías candidatas
+        candidates = self.get_candidates(
+            preferences,
+            top_n=15
+        )
+
+        # Evaluamos y ordenamos las cafeterías
+        ranking = self.rank_candidates(
+            preferences,
+            candidates
+        )
+
+        # Preparamos los perfiles
+        profiles = self.profiles.copy()
+        profiles["itemId"] = profiles["itemId"].astype(str)
+        profiles = profiles.set_index("itemId")
+
+        recommendations = []
+
+        for cafe in ranking:
+
+            if cafe["compatibility"] == 0:
+                continue
+
+            item_id = cafe["itemId"]
+
+            if item_id not in profiles.index:
+                continue
+
+            profile = profiles.loc[item_id]
+
+            recommendations.append({
+                "itemId": item_id,
+                "name": cafe["name"],
+                "valoracion_media": float(
+                    profile["valoracion_media"]
+                ),
+                "num_resenas": int(
+                    profile["num_resenas"]
+                ),
+                "compatibility": cafe["compatibility"],
+                "compatibilidad": cafe["compatibility"] / 100,
+                "score_match": cafe["compatibility"] / 100,
+                "final_score": cafe["compatibility"] / 100,
+                "evidence_coverage": cafe["evidence_coverage"],
+                "evaluation": cafe["evaluation"],
+                "explanation": self.create_explanation(
+                    cafe["evaluation"]
+                )
+            })
+
+        recommendations = recommendations[:top_n]
+
+        # Generamos explicaciones naturales con NVIDIA
+        try:
+            texts = self.ai.generate_recommendation_texts(
+                text,
+                recommendations
+            )
+
+            for cafe in recommendations:
+                cafe["explanation"] = texts.get(
+                    cafe["itemId"],
+                    cafe["explanation"]
+                )
+
+        except (RuntimeError, ValueError):
+            # Si NVIDIA falla, conservamos la explicación original
+            pass
+
+        return {
+            "recommendations": recommendations,
+            "preferences": preferences
+        }
+    def create_explanation(self, evaluation):
+        confirmed = []
+        partial = []
+        unknown = []
+        contradicted = []
+        mixed = []
+
+        for preference, status in evaluation.items():
+
+            if status == "confirmed":
+                confirmed.append(preference)
+
+            elif status == "partial":
+                partial.append(preference)
+
+            elif status == "unknown":
+                unknown.append(preference)
+
+            elif status == "contradicted":
+                contradicted.append(preference)
+
+            elif status == "mixed":
+                mixed.append(preference)
+
+        parts = []
+
+        if confirmed:
+            parts.append(
+                "Las reseñas respaldan estas preferencias: "
+                + ", ".join(confirmed) + "."
+            )
+
+        if partial:
+            parts.append(
+                "También encontramos coincidencias parciales en "
+                + ", ".join(partial) + "."
+            )
+
+        if unknown:
+            parts.append(
+                "No tenemos información suficiente sobre "
+                + ", ".join(unknown) + "."
+            )
+
+        if mixed:
+            parts.append(
+                "Existen opiniones contradictorias sobre "
+                + ", ".join(mixed) + "."
+            )
+
+        if contradicted:
+            parts.append(
+                "Algunas reseñas indican que podría no cumplir: "
+                + ", ".join(contradicted) + "."
+            )
+
+        return " ".join(parts)
     def recommend_match(self, mode, preferences, text, top_n=5):
         """Combina modo, búsqueda textual y presupuesto."""
 

@@ -34,9 +34,14 @@ def create_recommend_blueprint(api):
         text = payload.get("text", "")
         preferences = payload.get("preferences", [])
 
-        # Validamos el modo y las preferencias
+        if not isinstance(text, str):
+            return jsonify({
+                "error": "El texto debe ser una cadena",
+                "request_id": request_id
+            }), 400
+
         if mode == "libre":
-            if not isinstance(text, str) or not text.strip():
+            if not text.strip():
                 return jsonify({
                     "error": "Debes indicar qué cafetería buscas",
                     "request_id": request_id
@@ -48,14 +53,21 @@ def create_recommend_blueprint(api):
             if (
                 mode not in options
                 or not isinstance(preferences, list)
-                or not preferences
                 or any(
-                    preference not in options[mode]
-                    for preference in preferences
+                    not isinstance(p, str)
+                    or p not in options[mode]
+                    for p in preferences
                 )
             ):
                 return jsonify({
                     "error": "Modo o preferencias no válidas",
+                    "request_id": request_id
+                }), 400
+
+            # Conservamos la validación del modo tradicional.
+            if not preferences and not text.strip():
+                return jsonify({
+                    "error": "Indica preferencias o una búsqueda",
                     "request_id": request_id
                 }), 400
 
@@ -64,8 +76,18 @@ def create_recommend_blueprint(api):
         try:
             service = api.get_recommendation_service()
 
-            if mode == "libre":
+            if text.strip() and service.ai.mode == "real":
+                # Nuevo motor inteligente de COFI
+                result = service.recommend_intelligent(text)
+
+            elif mode == "libre":
                 result = service.recommend_from_text(text)
+
+            elif text.strip():
+                result = service.recommend_match(
+                    mode, preferences, text
+                )
+
             else:
                 recommendations = service.recommend(
                     mode, preferences
@@ -75,6 +97,12 @@ def create_recommend_blueprint(api):
                     "recommendations": recommendations,
                     "preferences": preferences
                 }
+
+        except ValueError as error:
+            return jsonify({
+                "error": str(error),
+                "request_id": request_id
+            }), 400
 
         except (RuntimeError, ConnectionError, TimeoutError, OSError):
             logger.exception(

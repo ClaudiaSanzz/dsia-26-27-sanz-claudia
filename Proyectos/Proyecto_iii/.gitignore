@@ -1,0 +1,21 @@
+
+# Entorno y archivos temporales
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+
+data/*.csv
+!data/cafeterias_muestra.csv
+!data/cafeterias_limpias.csv
+!data/cafeterias_ubicaciones.csv
+
+# Modelos entrenados
+models/*.joblib
+
+# Resultados generados
+outputs/*.csv
+
+# Permitimos subir solo los modelos utilizados
+!models/model.joblib
+!models/vectorizer.joblib
