@@ -163,3 +163,61 @@ def test_expand_preferences_mock():
 
     assert result == {"matcha": ["matcha"]}
 
+def test_evaluate_candidates_real(monkeypatch):
+    ai = AIClient("mock")
+    ai.mode = "real"
+
+    preferences = ["café de especialidad", "terraza"]
+
+    candidates = [{
+        "itemId": "1",
+        "name": "Cafe A",
+        "evidence": {
+            "café de especialidad": [
+                "Excelente specialty coffee"
+            ]
+        }
+    }]
+
+    monkeypatch.setattr(
+        ai,
+        "ask_nvidia",
+        lambda prompt: {
+            "1": {
+                "café de especialidad": "confirmed",
+                "terraza": "confirmed"
+            }
+        }
+    )
+
+    result = ai.evaluate_candidates(
+        preferences, candidates
+    )
+
+    assert result["1"]["café de especialidad"] == "confirmed"
+    assert result["1"]["terraza"] == "unknown"
+
+
+def test_evaluate_candidates_mock():
+    ai = AIClient("mock")
+
+    candidates = [{
+        "itemId": "1",
+        "name": "Cafe A",
+        "evidence": {}
+    }]
+
+    result = ai.evaluate_candidates(
+        ["terraza"], candidates
+    )
+
+    assert result == {
+        "1": {"terraza": "unknown"}
+    }
+
+
+def test_evaluate_candidates_empty():
+    ai = AIClient("mock")
+
+    assert ai.evaluate_candidates([], []) == {}
+
