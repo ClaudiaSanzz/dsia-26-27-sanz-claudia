@@ -1,0 +1,356 @@
+
+/* ==========================================
+   COFI - FICHA TÉCNICA DE CAFETERÍAS
+   ========================================== */
+
+/* Contenedor principal */
+
+.st-key-cofi_pagina_ficha {
+    width: calc(100% - 90px);
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 8px 0 65px;
+}
+
+/* ==========================================
+   FOTOGRAFÍA
+   ========================================== */
+
+.cofi-ficha-hero {
+    position: relative;
+    height: 310px;
+    overflow: hidden;
+    border-radius: 22px 22px 0 0;
+    background: #EADDD0;
+}
+
+.cofi-ficha-hero img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cofi-ficha-aviso {
+    position: absolute;
+    bottom: 14px;
+    right: 15px;
+    max-width: 85%;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(255, 249, 242, 0.94);
+    color: #76563B;
+    font-size: 0.72rem;
+}
+
+/* ==========================================
+   NOMBRE Y VALORACIÓN
+   ========================================== */
+
+.cofi-ficha-presentacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 28px 32px;
+    border-radius: 0 0 22px 22px;
+    background: #FFF9F2;
+    margin-bottom: 26px;
+}
+
+.cofi-ficha-etiqueta {
+    color: #B27B50;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.cofi-ficha-presentacion h1 {
+    color: #402A23;
+    font-size: clamp(2rem, 3.2vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 8px 0;
+}
+
+.cofi-ficha-presentacion p {
+    color: #8A6A51;
+    margin: 0;
+}
+
+.cofi-ficha-valoracion {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    min-width: 135px;
+    gap: 7px;
+}
+
+.cofi-ficha-valoracion strong {
+    color: #914713;
+    font-size: 1.6rem;
+}
+
+.cofi-ficha-valoracion span {
+    color: #92745D;
+    font-size: 0.79rem;
+}
+
+/* ==========================================
+   SECCIONES GENERALES
+   ========================================== */
+
+.cofi-ficha-seccion {
+    margin-bottom: 26px;
+}
+
+.cofi-ficha-seccion h2 {
+    color: #402A23;
+    font-size: 1.48rem;
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+
+.cofi-ficha-seccion > p {
+    color: #866A57;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    margin: 0 0 18px;
+}
+
+/* ==========================================
+   INFORMACIÓN DE LA CAFETERÍA
+   ========================================== */
+
+.cofi-ficha-datos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.cofi-ficha-dato {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    border-radius: 16px;
+    background: #F1E9DF;
+}
+
+.cofi-ficha-dato > span {
+    color: #914713;
+    font-size: 1.45rem;
+}
+
+.cofi-ficha-dato small {
+    color: #A17A5F;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+}
+
+.cofi-ficha-dato strong {
+    color: #402A23;
+    font-size: 0.94rem;
+    overflow-wrap: anywhere;
+}
+
+/* Categorías */
+
+.cofi-ficha-categorias {
+    padding: 20px;
+    border: 1px solid #E8DACB;
+    border-radius: 16px;
+    background: #FFF9F2;
+    color: #75553E;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   ESTADÍSTICAS DE RESEÑAS
+   ========================================== */
+
+.cofi-ficha-opiniones {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.cofi-ficha-opiniones > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    padding: 20px;
+    border-radius: 16px;
+    background: #F0E7DB;
+}
+
+.cofi-ficha-opiniones strong {
+    color: #914713;
+    font-size: 1.65rem;
+}
+
+.cofi-ficha-opiniones span {
+    color: #80624E;
+    font-size: 0.84rem;
+}
+
+/* ==========================================
+   UBICACIÓN Y TRIPADVISOR
+   ========================================== */
+
+.cofi-ficha-localizacion {
+    padding: 24px;
+    border: 1px solid #E8DACB;
+    border-radius: 18px;
+    background: #FFF9F2;
+}
+
+.cofi-ficha-localizacion > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.cofi-ficha-localizacion > div:last-child {
+    margin-bottom: 0;
+}
+
+.cofi-ficha-localizacion span {
+    color: #914713;
+    font-size: 1.45rem;
+}
+
+.cofi-ficha-localizacion strong {
+    color: #402A23;
+}
+
+.cofi-ficha-localizacion p {
+    color: #8C6D56;
+    font-size: 0.89rem;
+    margin: 6px 0 0;
+}
+
+/* ==========================================
+   DOS RESEÑAS REALES
+   ========================================== */
+
+.cofi-ficha-resena {
+    height: 100%;
+    min-height: 185px;
+    padding: 24px;
+    border-radius: 20px;
+    border: 1px solid #E8DACB;
+    background: #FFF9F2;
+    box-shadow: 0 5px 16px rgba(80, 45, 25, 0.07);
+}
+
+.cofi-ficha-resena-superior {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.cofi-ficha-resena-superior span {
+    color: #914713;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.cofi-ficha-resena-superior small {
+    color: #A17A5F;
+    font-size: 0.78rem;
+}
+
+.cofi-ficha-resena p {
+    color: #604735;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    font-style: italic;
+    margin: 0;
+}
+
+/* ==========================================
+   COMUNIDAD COFI
+   ========================================== */
+
+.cofi-ficha-comunidad {
+    max-width: 750px;
+    margin: 40px auto 15px;
+    padding: 30px;
+    text-align: center;
+    border-radius: 22px;
+    background: #EFE3D6;
+}
+
+.cofi-ficha-comunidad h2 {
+    color: #402A23;
+    font-size: 1.65rem;
+    margin: 0 0 12px;
+}
+
+.cofi-ficha-comunidad p {
+    color: #83634F;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Formulario */
+
+.st-key-cofi_pagina_ficha
+div[data-testid="stForm"] {
+    max-width: 750px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.st-key-cofi_pagina_ficha
+button[kind="primary"] {
+    background: #904713 !important;
+    color: white !important;
+    border-radius: 25px !important;
+    border: none !important;
+}
+
+/* ==========================================
+   DISEÑO RESPONSIVE
+   ========================================== */
+
+@media (max-width: 800px) {
+
+    .st-key-cofi_pagina_ficha {
+        width: calc(100% - 24px);
+    }
+
+    .cofi-ficha-hero {
+        height: 210px;
+    }
+
+    .cofi-ficha-presentacion {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px;
+    }
+
+    .cofi-ficha-valoracion {
+        text-align: left;
+        align-items: flex-start;
+    }
+
+    .cofi-ficha-datos {
+        grid-template-columns: 1fr;
+    }
+
+    .cofi-ficha-opiniones {
+        grid-template-columns: 1fr;
+    }
+
+    .cofi-ficha-resena {
+        min-height: 150px;
+    }
+}
