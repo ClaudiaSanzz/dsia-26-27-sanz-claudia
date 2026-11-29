@@ -1,5 +1,5 @@
 
-"""Página para descubrir cafeterías en COFI."""
+"""Página de exploración de cafeterías de COFI."""
 
 import base64
 import html
@@ -10,9 +10,12 @@ import streamlit as st
 from starter.recommender import CafeRecommender
 from web.cafeterias.cliente_api import ClienteAPI
 from web.cafeterias.resultados import mostrar_resultados
+from web.cafeterias.match import mostrar_match
 
 
-# Iconos de línea, como los del boceto
+RAIZ = Path(__file__).resolve().parents[2]
+
+
 ICONOS = {
     "focus": """
         <svg viewBox="0 0 24 24" fill="none"
@@ -96,14 +99,25 @@ MODOS = [
 ]
 
 
-def cargar_imagen(modo):
-    """Carga la foto del modo o una foto de la galería."""
+ETIQUETAS = {
+    "quiet": "Ambiente tranquilo",
+    "work": "Ideal para estudiar o trabajar",
+    "chat": "Buen ambiente para conversar",
+    "friends": "Perfecto para ir con amigos",
+    "coffee": "Matcha y bebidas especiales",
+    "brunch": "Brunch y comida",
+    "original": "Cafeterías originales",
+    "hidden": "Rincones escondidos"
+}
 
-    raiz = Path(__file__).resolve().parent.parent.parent
-    ruta = raiz / "static" / "cafeterias" / modo["imagen"]
+
+def cargar_imagen(modo):
+    """Carga la foto de cada plan."""
+
+    ruta = RAIZ / "static" / "cafeterias" / modo["imagen"]
 
     if not ruta.is_file():
-        ruta = raiz / "static" / "galeria" / modo["alternativa"]
+        ruta = RAIZ / "static" / "galeria" / modo["alternativa"]
 
     if not ruta.is_file():
         return ""
@@ -116,7 +130,7 @@ def cargar_imagen(modo):
 
 
 def mostrar_encabezado():
-    """Muestra el título y el subtítulo."""
+    """Título de la página."""
 
     st.html("""
     <div class="explorar-encabezado">
@@ -130,9 +144,9 @@ def mostrar_encabezado():
 
 
 def mostrar_tarjetas():
-    """Muestra las cuatro tarjetas seleccionables."""
+    """Muestra los cuatro planes con fotografías."""
 
-    modo_actual = st.query_params.get("modo", "focus")
+    modo_actual = st.query_params.get("modo")
     columnas = st.columns(4, gap="medium")
 
     for columna, modo in zip(columnas, MODOS):
@@ -146,7 +160,6 @@ def mostrar_tarjetas():
 
         titulo = html.escape(modo["titulo"])
         descripcion = html.escape(modo["descripcion"])
-        icono = ICONOS[modo["id"]]
 
         tarjeta = f"""
         <a class="explorar-tarjeta {seleccionado}"
@@ -160,17 +173,14 @@ def mostrar_tarjetas():
 
                 <div class="explorar-tarjeta-cabecera">
                     <div class="explorar-icono">
-                        {icono}
+                        {ICONOS[modo["id"]]}
                     </div>
                     <h3>{titulo}</h3>
                 </div>
 
                 <p>{descripcion}</p>
 
-                <span class="explorar-flecha">
-                    →
-                </span>
-
+                <span class="explorar-flecha">→</span>
             </div>
         </a>
         """
@@ -181,42 +191,32 @@ def mostrar_tarjetas():
     return modo_actual
 
 
-def obtener_preferencias(modo):
-    """Obtiene opciones válidas para la API."""
-
-    opciones = CafeRecommender().options
-    disponibles = opciones.get(modo, [])
-
-    return list(disponibles)[:2]
-
-
-
 def mostrar_buscador(modo):
-    """Permite elegir preferencias y buscar cafeterías."""
+    """Busca cafeterías según las preferencias elegidas."""
 
-    # Opciones reales definidas en nuestro recomendador
-    opciones = CafeRecommender().options
-    disponibles = list(opciones.get(modo, []))
+    opciones = CafeRecommender().options.get(modo, {})
+
+    etiquetas = {
+        ETIQUETAS.get(codigo, codigo): codigo
+        for codigo in opciones
+    }
 
     izquierda, centro, derecha = st.columns([1, 8, 1])
 
     with centro:
         with st.form("form_busqueda_cafeterias"):
 
-            # Preferencias propias del modo elegido
             preferencias = st.multiselect(
                 "¿Qué valoras más?",
-                options=disponibles,
-                placeholder="Selecciona tus preferencias",
-                key=f"preferencias_{modo}"
+                options=list(etiquetas.keys()),
+                placeholder="Selecciona tus preferencias"
             )
 
-            # Búsqueda personalizada
             texto = st.text_input(
                 "¿Buscas algo más concreto?",
                 placeholder=(
                     "Ejemplo: matcha, enchufes, terraza, Chamberí..."
-                ),
+                )
             )
 
             espacio1, boton, espacio2 = st.columns(
@@ -232,10 +232,15 @@ def mostrar_buscador(modo):
 
     if buscar:
 
-        if not preferencias and not texto.strip():
+        seleccionadas = [
+            etiquetas[etiqueta]
+            for etiqueta in preferencias
+        ]
+
+        if not seleccionadas and not texto.strip():
             st.warning(
                 "Selecciona alguna preferencia o escribe "
-                "qué tipo de cafetería estás buscando."
+                "qué cafetería buscas."
             )
             return
 
@@ -243,23 +248,17 @@ def mostrar_buscador(modo):
             cliente = ClienteAPI()
 
             if texto.strip():
-                # Búsqueda en lenguaje natural
-                descripciones = {
+                descripcion = {
                     "focus": "para estudiar o trabajar",
                     "social": "para quedar con amigos",
                     "trendy": "para disfrutar de un brunch",
                     "surprise": "para descubrir algo diferente"
-                }
-
-                descripcion = descripciones.get(modo, "")
-
-                # Incluimos también las preferencias elegidas
-                detalles = ", ".join(preferencias)
+                }.get(modo, "")
 
                 busqueda = (
                     f"Busco una cafetería {descripcion}. "
-                    f"Mis preferencias son: {detalles}. "
-                    f"Además, quiero: {texto.strip()}."
+                    f"Preferencias: {', '.join(preferencias)}. "
+                    f"Además: {texto.strip()}."
                 )
 
                 resultado = cliente.recomendar(
@@ -268,14 +267,43 @@ def mostrar_buscador(modo):
                 )
 
             else:
-                # Búsqueda mediante preferencias del modelo
                 resultado = cliente.recomendar(
                     modo=modo,
-                    preferencias=preferencias
+                    preferencias=seleccionadas
                 )
 
         st.session_state["cofi_resultados"] = resultado
         st.session_state["cofi_modo_resultados"] = modo
+
+
+def mostrar_acceso_catalogo():
+    """Botón para consultar todas las fichas técnicas."""
+
+    st.divider()
+
+    st.html("""
+    <div style="text-align:center; margin:18px 0;">
+        <h3 style="color:#402A23;">
+            ¿Prefieres explorar por tu cuenta?
+        </h3>
+        <p style="color:#866A57;">
+            Descubre todas nuestras cafeterías
+            y consulta sus fichas técnicas.
+        </p>
+    </div>
+    """)
+
+    izquierda, centro, derecha = st.columns([1, 2, 1])
+
+    with centro:
+        if st.button(
+            "☕ Ver todas las cafeterías",
+            key="ver_todas_cafeterias",
+            type="primary",
+            use_container_width=True
+        ):
+            st.query_params["pagina"] = "catalogo"
+            st.rerun()
 
 
 def mostrar_explorar():
@@ -283,6 +311,15 @@ def mostrar_explorar():
 
     with st.container(key="cofi_pagina_cafeterias"):
         mostrar_encabezado()
+
+        # Conservamos las cuatro tarjetas originales
         modo = mostrar_tarjetas()
-        mostrar_buscador(modo)
+
+        if modo in ["focus", "social", "trendy", "surprise"]:
+
+            mostrar_match(modo)
+
         mostrar_resultados()
+
+        # Acceso al catálogo de fichas técnicas
+        mostrar_acceso_catalogo()

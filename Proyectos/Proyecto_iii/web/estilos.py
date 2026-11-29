@@ -1,4 +1,3 @@
-
 """Carga los estilos CSS de COFI."""
 
 from pathlib import Path
@@ -18,13 +17,17 @@ def aplicar_estilo():
         "comunidad.css",
         "etapas.css",
         "blog.css",
-        "cafeterias/explorar.css"
-
+        "cafeterias/explorar.css",
+        "cafeterias/ficha.css",
+        "cafeterias/match.css"
     ]
 
     for nombre in archivos:
+
         ruta = carpeta / nombre
 
         if ruta.is_file():
+
             css = ruta.read_text(encoding="utf-8")
+
             st.html(f"<style>{css}</style>")
