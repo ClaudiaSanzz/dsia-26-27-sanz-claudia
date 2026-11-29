@@ -137,3 +137,29 @@ def test_extract_preferences_invalid_response(monkeypatch):
     with pytest.raises(ValueError):
         ai.extract_preferences("Quiero matcha")
 
+def test_expand_preferences_real(monkeypatch):
+    ai = AIClient("mock")
+    ai.mode = "real"
+
+    monkeypatch.setattr(
+        ai,
+        "ask_nvidia",
+        lambda prompt: {
+            "enchufes": ["power outlets", "sockets"]
+        }
+    )
+
+    result = ai.expand_preferences(["enchufes"])
+
+    assert result == {
+        "enchufes": ["enchufes", "power outlets", "sockets"]
+    }
+
+
+def test_expand_preferences_mock():
+    ai = AIClient("mock")
+
+    result = ai.expand_preferences(["matcha"])
+
+    assert result == {"matcha": ["matcha"]}
+

@@ -299,7 +299,71 @@ class AIClient:
 
         return self.ask_nvidia(prompt, json_response=False)
 
+    def expand_preferences(self, preferences):
+        # Generamos sinónimos y traducciones para la búsqueda
+        if not preferences:
+            return {}
 
+        if self.mode == "mock":
+            return {p: [p] for p in preferences}
+
+        prompt = f"""
+        Genera términos de búsqueda para encontrar
+        información en reseñas de cafeterías.
+
+        Para cada preferencia, devuelve entre 4 y 6
+        términos relacionados en español e inglés.
+
+        Incluye términos que permitan encontrar tanto
+        opiniones favorables como desfavorables.
+
+        Ejemplo:
+        {{
+            "enchufes": [
+                "enchufes",
+                "tomas de corriente",
+                "power outlets",
+                "sockets"
+            ],
+            "ambiente tranquilo": [
+                "tranquilo",
+                "ruido",
+                "silencioso",
+                "quiet",
+                "noisy"
+            ]
+        }}
+
+        Conserva exactamente las preferencias originales
+        como claves del diccionario.
+
+        Devuelve únicamente un JSON válido.
+
+        Preferencias:
+        {preferences}
+        """
+
+        result = self.ask_nvidia(prompt)
+
+        if not isinstance(result, dict):
+            raise ValueError("Respuesta de IA no válida")
+
+        expanded = {}
+
+        for preference in preferences:
+            terms = result.get(preference, [])
+
+            if not isinstance(terms, list):
+                raise ValueError("Términos no válidos")
+
+            if not all(isinstance(t, str) for t in terms):
+                raise ValueError("Términos no válidos")
+
+            expanded[preference] = list(
+                dict.fromkeys([preference] + terms[:6])
+            )
+
+        return expanded
 def main():
     # Probamos las funcionalidades sin llamar a NVIDIA
     ai = AIClient(mode="mock")
