@@ -1,663 +1,754 @@
+# COFI: recomendador de cafeterías de Madrid
 
-# ☕ Café Match
+Proyecto III (Desarrollo End-to-End) del Máster en Inteligencia Artificial Aplicada (ICAI, Universidad Pontificia Comillas).
 
-Sistema de recomendación de cafeterías de Madrid que combina **Machine Learning**, búsqueda de reseñas e **inteligencia artificial generativa**.
+COFI es un sistema de recomendación de cafeterías de Madrid. Le dices qué plan tienes (estudiar, quedar con amigos, tomar un brunch, descubrir algo diferente) o lo escribes con tus palabras, y te devuelve las cafeterías que mejor encajan, con una explicación basada en reseñas reales. Detrás hay un modelo de scikit-learn, un buscador de reseñas con TF-IDF, IA generativa (NVIDIA) para interpretar peticiones y explicar resultados, una API en Flask y una web en Streamlit que consume esa API.
 
-Este proyecto constituye la base del **Proyecto III (Trabajo Final)** de DSIA.
+Índice:
 
-## 1. Descripción del proyecto
-
-**Café Match** ayuda a encontrar cafeterías de Madrid según las preferencias del usuario, utilizando opiniones reales en lugar de basarse únicamente en las valoraciones generales de los establecimientos.
-
-El sistema combina tres tecnologías:
-
-- **Machine Learning:** clasificación de sentimientos mediante regresión logística y TF-IDF.
-- **Búsqueda de información:** recuperación de reseñas relevantes utilizando TF-IDF y similitud coseno.
-- **Inteligencia Artificial Generativa:** integración con NVIDIA para interpretar preferencias y explicar recomendaciones a partir de reseñas reales.
-
-### Modos de recomendación
-
-| Modo | Descripción |
-|---|---|
-| **Focus** | Cafeterías para estudiar o trabajar. |
-| **Social** | Cafeterías para conversar o quedar con amigos. |
-| **Trendy** | Cafeterías relacionadas con tendencias como matcha y brunch. |
-| **Surprise** | Descubrir cafeterías originales o menos conocidas. |
-| **Libre** | El usuario escribe sus preferencias en lenguaje natural. |
-
-Por ejemplo:
-
-> Quiero una cafetería tranquila para estudiar con mi portátil y tomar un buen café.
-
-En el modo libre, NVIDIA interpreta las preferencias, el sistema recupera reseñas relacionadas y genera un ranking de cafeterías con explicaciones.
+1. [De dónde viene: continuidad con el Proyecto II](#1-de-dónde-viene-continuidad-con-el-proyecto-ii)
+2. [Qué cumple del guion](#2-qué-cumple-del-guion)
+3. [Arquitectura y estructura de carpetas](#3-arquitectura-y-estructura-de-carpetas)
+4. [El pipeline paso a paso](#4-el-pipeline-paso-a-paso)
+5. [El modelo de scikit-learn](#5-el-modelo-de-scikit-learn)
+6. [Cómo funciona el recomendador](#6-cómo-funciona-el-recomendador)
+7. [IA generativa (NVIDIA) y modo mock](#7-ia-generativa-nvidia-y-modo-mock)
+8. [Los extras que añadí](#8-los-extras-que-añadí)
+9. [La API](#9-la-api)
+10. [El dashboard / web](#10-el-dashboard--web)
+11. [Instalación y uso](#11-instalación-y-uso)
+12. [Tests y CI](#12-tests-y-ci)
+13. [Docker](#13-docker)
+14. [Despliegue: lo que intenté en Render](#14-despliegue-lo-que-intenté-en-render)
+15. [Capturas: evidencia de que la web usa la API](#15-capturas-evidencia-de-que-la-web-usa-la-api)
+16. [Guion de la demo (5-7 minutos)](#16-guion-de-la-demo-5-7-minutos)
+17. [Limitaciones y posibles mejoras](#17-limitaciones-y-posibles-mejoras)
+18. [Datos y licencia](#18-datos-y-licencia)
 
 ---
 
-## 2. Dataset
+## 1. De dónde viene: continuidad con el Proyecto II
 
-### Origen de los datos
+En el Proyecto II hice **Café Match**, que funcionaba solo por terminal. Tenía:
 
-El proyecto utiliza el dataset **TripAdvisor Restaurant Reviews**, publicado en Zenodo.
+- un clasificador de sentimiento de reseñas (TF-IDF + regresión logística),
+- perfiles de cafeterías sacados de las reseñas con expresiones regulares,
+- un recomendador por modos (focus, social, trendy, surprise) y un modo libre,
+- un buscador de reseñas por similitud coseno,
+- y la integración con NVIDIA (con modo mock) para analizar reseñas, interpretar preferencias y explicar recomendaciones.
 
-- **Autores:** Pablo Pérez-Núñez, Eva Blanco, Verónica Bolón-Canedo y Beatriz Remeseiro.
-- **Fuente:** https://zenodo.org/records/14622324
-- **DOI:** https://doi.org/10.5281/zenodo.14622324
-- **Versión:** 2.0.0.
-- **Licencia documentada:** Creative Commons Attribution 4.0 International (CC BY 4.0).
-- **Fecha de descarga:** 4 de octubre de 2026.
+Para el Proyecto III he reutilizado todo eso tal cual (está en `starter/`, con los mismos nombres de clases) y lo he convertido en un producto completo: le he puesto una **API Flask** delante, una **web en Streamlit** que la consume, monitorización, tests de la API, CI y empaquetado con Docker. Le cambié el nombre a **COFI** porque ya no era solo "match", sino una pequeña plataforma.
 
-Los datos originales contienen reseñas de restaurantes de distintas ciudades europeas.
+Además añadí varias cosas que no pedía el guion pero que me apetecía tener para que la demo se pareciera a una app real:
 
-Para Café Match se utilizaron los archivos correspondientes a Madrid.
-
-Los archivos `items.pkl` y `reviews.pkl` se combinaron mediante `itemId`, relacionando las reseñas con los establecimientos.
-
-Posteriormente se aplicaron los procesos de limpieza desarrollados en el Proyecto I y se seleccionaron las cafeterías.
-
-### Datos utilizados
-
-El dataset completo contiene **103.082 reseñas de 760 cafeterías de Madrid**.
-
-Entre las columnas disponibles se encuentran:
-
-| Columna | Descripción |
-|---|---|
-| `reviewId` | Identificador de la reseña. |
-| `itemId` | Identificador de la cafetería. |
-| `name` | Nombre de la cafetería. |
-| `texto_review` | Texto de la reseña. |
-| `rating_review` | Valoración de la reseña. |
-| `rating_cafeteria` | Valoración general del establecimiento. |
-| `url_review` | Enlace a la reseña original. |
-| `url_cafeteria` | Enlace del establecimiento. |
-
-### Dataset de muestra
-
-Para evitar subir archivos demasiado grandes al repositorio, se incluye:
-
-`data/cafeterias_muestra.csv`
-
-Este archivo contiene **300 reseñas reales** seleccionadas para incluir ejemplos de:
-
-- Tranquilidad y ruido.
-- Estudiar o trabajar.
-- Ambiente social.
-- Reuniones con amigos.
-- Matcha y brunch.
-- Originalidad y lugares escondidos.
-
-La muestra se genera mediante `starter/create_sample.py`.
-
-El dataset completo se conserva localmente en:
-
-`data/cafeterias_limpias.csv`
-
-La muestra permite probar el pipeline y el recomendador sin disponer de las 103.082 reseñas originales.
-
-**Importante:** esta muestra se ha seleccionado para demostrar las funcionalidades, no para representar estadísticamente el dataset completo ni reproducir las métricas del entrenamiento.
-
-### Motivación
-
-Se eligió este dataset porque contiene reseñas escritas por usuarios reales y valoraciones numéricas.
-
-Esto permite combinar:
-
-1. Clasificación de sentimientos con scikit-learn.
-2. Búsqueda de opiniones relevantes mediante TF-IDF.
-3. Recomendaciones personalizadas.
-4. Explicaciones generadas mediante NVIDIA.
-
-Además, este mismo dominio se utilizará para desarrollar el Proyecto III.
+| Extra | Qué es | Por qué lo añadí |
+|---|---|---|
+| Motor de recomendación "inteligente" | Con NVIDIA real, la IA extrae preferencias abiertas, genera sinónimos, evalúa evidencias por cafetería y redacta la explicación | Los 4 modos se quedaban cortos para peticiones como "que me recuerde a Harry Potter" |
+| COFI Match | Asistente por pasos (plan, actividad, prioridades, detalles) que combina modo + texto + presupuesto | Que el usuario no tenga que saber escribir una buena consulta |
+| Rankings | 10 rankings temáticos (estudiar, brunch, matcha, románticas...) generados offline con IA | Tener contenido que se cargue al instante sin llamar a la IA en cada visita |
+| Club COFI | Registro, login, reseñas propias, puntos y niveles, guardado en SQLite | Que los usuarios aporten reseñas nuevas que luego se puedan añadir al dataset |
+| Tu opinión | Analizar una reseña escrita por el usuario (sentimiento con sklearn + aspectos con IA) | Enseñar el modelo de forma directa en la demo |
+| Catálogo y fichas | Listado de las 760 cafeterías y una ficha por cafetería con estadísticas y reseñas, servidos por la API (`/cafes`) | Explorar los datos |
+| Blog, etapas, participación | Contenido estático de la portada | Darle aspecto de producto |
+| Ubicaciones | Scripts que geocodifican cafeterías con Nominatim y Geoapify | Para poner un mapa más adelante (todavía no se usa en la web) |
+| Estado | Página de monitorización con `/health`, métricas y logs | Requisito de operación del guion |
 
 ---
 
-## 3. Preparación de datos
+## 2. Qué cumple del guion
 
-La preparación se realiza mediante tres clases:
-
-- `CafeLoader`: carga los archivos CSV.
-- `CafeValidator`: comprueba las columnas y elimina reseñas sin texto.
-- `DataPreparation`: selecciona las variables, elimina textos duplicados para el entrenamiento y asigna las etiquetas de sentimiento.
-
-Las etiquetas se obtienen a partir de `rating_review`:
-
-| Valoración | Sentimiento |
+| Requisito | Dónde está |
 |---|---|
-| 10 o 20 | Negativo |
-| 30 | Neutro |
-| 40 o 50 | Positivo |
-
-Los textos duplicados se eliminan durante la preparación de los datos de entrenamiento, pero las reseñas originales siguen disponibles para crear perfiles y recomendaciones.
+| Pipeline E2E: ingesta, procesamiento, modelo/IA, API, dashboard, despliegue | Secciones 4 a 10 y 14 |
+| Arquitectura modular y README | `starter/` (lógica), `app/routers/` (API), `web/` (interfaz), este README |
+| Procesamiento de datos real | `starter/loader.py`, `validator.py`, `data_preparation.py`, `profiles.py` sobre 103.082 reseñas reales |
+| Modelo sklearn + IA generativa con mock | `starter/train.py`, `predict.py`, `ia_client.py` (`MODO_IA=mock/real`) |
+| Tests y CI | `tests/` (66 tests con pytest) y `.github/workflows/ci.yml` |
+| Dashboard (producto y operación) | `dashboard.py` + `web/`; la página **Estado** muestra `/health`, `/metrics` y logs |
+| Evidencia de que el dashboard consume el backend real | Todas las páginas con datos llaman a la API; capturas y explicación en la sección 15 |
+| Despliegue o empaquetado verificable | Intento en Render (sección 14) + `Dockerfile`, `docker-compose.yml` y `render.yaml` |
+| Política de uso de IA | `AI_USAGE.md` |
 
 ---
 
-## 4. Modelo de Machine Learning
+## 3. Arquitectura y estructura de carpetas
 
-Se utiliza un clasificador de sentimientos desarrollado con **scikit-learn**.
+```
+            ┌────────────────────────┐        HTTP (requests)        ┌───────────────────────────┐
+ usuario ──►│  Streamlit (dashboard) │ ────────────────────────────► │  API Flask (api.py)       │
+            │  dashboard.py + web/   │ ◄──────────── JSON ────────── │  app/routers + starter/   │
+            └────────────────────────┘          API_URL              └─────────────┬─────────────┘
+                                                                                   │
+                     ┌──────────────────────────────┬──────────────────────────────┼─────────────────────┐
+                     ▼                              ▼                              ▼                     ▼
+            models/*.joblib                data/cafeterias_*.csv            data/rankings.json      data/cofi.db
+            (TF-IDF + LogReg)              (reseñas TripAdvisor)            (rankings offline)      (Club COFI)
+                                                                                   ▲
+                                                               NVIDIA (openai SDK) │ solo si MODO_IA=real
+```
 
-### Modelo seleccionado
+```
+Proyecto_iii/
+├── api.py                     # Crea la app Flask y registra todos los routers
+├── dashboard.py               # Punto de entrada de Streamlit (enrutado por ?pagina=)
+├── generar_rankings.py        # Genera data/rankings.json con NVIDIA real (offline)
+├── actualizar_resenas.py      # Añade las reseñas del Club COFI al dataset
+├── app/routers/
+│   ├── health.py              # GET /health
+│   ├── analyze.py             # POST /analyze
+│   ├── recommend.py           # POST /recommend
+│   ├── cafes.py               # GET /cafes y GET /cafes/<id> (catálogo y fichas)
+│   └── metrics.py             # GET /metrics (contadores, latencias, logs en memoria)
+├── starter/                   # Lógica de datos, modelo e IA (heredada del Proyecto II y ampliada)
+│   ├── rutas.py               # Decide qué dataset usar (.csv, .csv.gz o muestra)
+│   ├── loader.py              # CafeLoader: lee CSV (también comprimido)
+│   ├── validator.py           # CafeValidator: columnas obligatorias y reseñas vacías
+│   ├── data_preparation.py    # DataPreparation: deduplicado y etiquetas de sentimiento
+│   ├── train.py               # SentimentTrainer: entrena y evalúa TF-IDF + LogisticRegression
+│   ├── predict.py             # SentimentPredictor: carga los .joblib y predice
+│   ├── profiles.py            # CafeProfiles: perfil de cada cafetería a partir de sus reseñas
+│   ├── review_search.py       # ReviewSearch: búsqueda de reseñas por similitud coseno
+│   ├── recommender.py         # CafeRecommender: modos y modo libre (también CLI)
+│   ├── recommendation_service.py  # Servicio que usa la API: carga datos 1 vez y orquesta todo
+│   ├── analysis_service.py    # Servicio de /analyze (sklearn + IA)
+│   ├── catalog_service.py     # Catálogo y fichas de cafeterías (para /cafes)
+│   ├── ia_client.py           # AIClient: NVIDIA real o mock
+│   ├── ranking_service.py     # Categorías de rankings y generación/carga de rankings.json
+│   ├── ranking_routes.py      # GET /rankings y /rankings/<categoria>
+│   ├── community_service.py   # Club COFI en SQLite (usuarios, sesiones, reseñas, puntos)
+│   ├── community_routes.py    # Endpoints /community/*
+│   ├── pipeline.py            # Pipeline batch: sentimiento + análisis IA de una reseña por cafetería
+│   ├── review_summary.py      # Resume los aspectos analizados por NVIDIA por cafetería
+│   ├── create_sample.py       # Genera la muestra de 300 reseñas
+│   ├── ubicaciones.py         # Geocodificación con Nominatim (OpenStreetMap)
+│   └── ubicaciones_geoapify.py    # Geocodificación con Geoapify
+├── web/                       # Páginas de Streamlit
+│   ├── cliente_api.py         # Cliente HTTP genérico (/health, /metrics, /analyze, /recommend, /cafes)
+│   ├── navegacion.py, estilos.py
+│   ├── inicio.py, club.py, etapas.py, blog.py, participacion.py
+│   ├── rankings.py            # Página Ranking (consume /rankings)
+│   ├── opinion.py             # Página Tu opinión (consume /analyze)
+│   ├── comunidad.py           # Página Club COFI (consume /community/*)
+│   ├── monitorizacion.py      # Página Estado (consume /health y /metrics)
+│   └── cafeterias/
+│       ├── explorar.py        # Página Cafeterías (tarjetas de modos + COFI Match)
+│       ├── match.py           # Asistente COFI Match (consume /recommend)
+│       ├── resultados.py      # Pinta los resultados de la recomendación
+│       ├── catalogo.py        # Catálogo de cafeterías (consume GET /cafes)
+│       ├── ficha.py           # Ficha de una cafetería (consume GET /cafes/<id>)
+│       └── cliente_api.py     # Cliente para /recommend
+├── static/                    # CSS e imágenes de la web
+├── .streamlit/config.toml     # Tema de colores de Streamlit
+├── docs/capturas/             # Capturas de la web funcionando contra la API
+├── data/                      # Datos (ver sección 4.1)
+├── models/                    # model.joblib y vectorizer.joblib ya entrenados
+├── outputs/metrics.json       # Métricas del modelo incluido
+├── tests/                     # pytest
+├── .github/workflows/ci.yml   # GitHub Actions
+├── Dockerfile, docker-compose.yml, .dockerignore, render.yaml
+├── requirements.txt, .env.example, .gitignore
+├── AI_USAGE.md
+└── README.md
+```
 
-- **Algoritmo:** `LogisticRegression`.
-- **Representación del texto:** `TfidfVectorizer`.
-- **Número máximo de características:** 10.000.
-- **Iteraciones máximas:** 1.000.
-- **Semilla de partición:** `random_state=42`.
+La idea de la separación es que la web no tenga lógica de modelos ni lea los datos por su cuenta: todo lo que tiene que ver con el modelo, la IA y los datos pasa por la API. Al principio el catálogo y la ficha leían el CSV directamente desde Streamlit, pero lo cambié para que también usen la API (`/cafes`). Solo si la API no responde, esas dos páginas leen el CSV como plan B y lo avisan en pantalla.
 
-Inicialmente se utilizó Random Forest como alternativa, pero finalmente se seleccionó regresión logística por su mejor rendimiento en validación y menor complejidad computacional.
+---
 
-### División de datos
+## 4. El pipeline paso a paso
 
-Se utiliza una división estratificada:
+### 4.1. Ingesta
 
-| Conjunto | Porcentaje |
-|---|---:|
-| Entrenamiento | 60 % |
-| Validación | 20 % |
-| Test | 20 % |
+**Origen.** Los datos son del dataset *TripAdvisor Restaurant Reviews* publicado en Zenodo (ver sección 16). Me quedé con los ficheros de Madrid (`items.pkl` y `reviews.pkl`), los uní por `itemId` y en el Proyecto I los limpié y filtré para quedarme solo con cafeterías. El resultado de ese trabajo previo es el CSV que uso aquí.
 
-El vectorizador TF-IDF se ajusta únicamente utilizando los datos de entrenamiento.
+**Ficheros de `data/`:**
 
-### Resultados
+| Fichero | Qué contiene | Quién lo usa |
+|---|---|---|
+| `cafeterias_limpias.csv.gz` | Dataset completo: **103.082 reseñas de 760 cafeterías**, 16 columnas (`reviewId`, `userId`, `itemId`, `titulo_review`, `texto_review`, `fecha_review`, `rating_review`, `language`, `images`, `url_review`, `name`, `city`, `priceInterval`, `url_cafeteria`, `rating_cafeteria`, `categorias`). Va comprimido con gzip (21 MB en vez de 70 MB) porque GitHub avisa con ficheros de más de 50 MB; pandas lo lee directamente sin descomprimir | Entrenamiento, recomendador, catálogo, fichas |
+| `cafeterias_muestra.csv` | 300 reseñas reales de 145 cafeterías, elegidas con `create_sample.py` para que salgan ejemplos de todos los modos | Se usa automáticamente si no está el completo; también para ahorrar memoria |
+| `rankings.json` | Los 10 rankings generados con NVIDIA real el 29/11/2026 | `GET /rankings` |
+| `cofi.db` | Base de datos SQLite del Club COFI. Antes de entregar quité mis datos personales y la dejé con un usuario de demo (`demo@cofi.app` / `cofi2026`) con dos reseñas | `/community/*` |
+| `cafeterias_ubicaciones.csv` | 25 cafeterías geocodificadas (dirección, barrio, distrito, lat/lon) con estado `revisar` | De momento solo se genera, no se usa en la web |
 
-| Métrica | Validación | Test |
+Qué fichero se usa lo decide un solo sitio, `starter/rutas.py`, en este orden: la variable `CAFES_DATA_PATH` si está puesta, `data/cafeterias_limpias.csv` (por si alguien lo tiene descomprimido), `data/cafeterias_limpias.csv.gz` y, si no hay nada, la muestra. Antes cada fichero tenía la ruta escrita a mano, y al comprimir el dataset tuve que juntarlo todo en una función; así además el proyecto sigue funcionando aunque alguien clone el repo sin el dataset grande.
+
+**Ubicaciones (Geoapify / Nominatim).** `starter/ubicaciones_geoapify.py` coge las cafeterías que aún no tienen dirección, consulta la API de geocodificación de Geoapify con `"<nombre>, Madrid, España"` (filtro de país `es`, sesgo de proximidad al centro de Madrid, 5 resultados), y solo acepta un resultado si el nombre normalizado (sin tildes ni mayúsculas) coincide exactamente, la ciudad es Madrid y tiene calle. Si lo acepta lo marca como `revisar` (porque quería revisarlo a mano) y si no, `no_encontrado`. Va en lotes de 20 y guarda en un `.tmp` que luego renombra para no corromper el CSV si se corta. `starter/ubicaciones.py` hace lo mismo con Nominatim de OpenStreetMap, respetando que pide un `User-Agent` identificable (`COFI_USER_AGENT`). Las claves van en `.env`.
+
+**Reseñas del Club COFI.** `actualizar_resenas.py` lee las reseñas que han escrito los usuarios en el club (`cofi.db`), les copia los metadatos de la cafetería (nombre, ciudad, precio, URL, valoración, categorías), les pone un `reviewId` tipo `cofi_<id>` y genera `data/cafeterias_actualizadas.csv` con las originales + las nuevas, sin duplicados. Es la forma de cerrar el ciclo: el producto genera datos nuevos que pueden volver al modelo.
+
+### 4.2. Limpieza, validación y preparación
+
+Lo que hace el código de verdad, en orden:
+
+1. **`CafeLoader.load_csv`**: comprueba que el fichero existe (si no, `FileNotFoundError` con la ruta) y lo lee con pandas.
+2. **`CafeValidator.validate_columns`**: exige que estén `texto_review`, `rating_review` e `itemId`; si falta alguna lanza `ValueError` diciendo cuáles.
+3. **`CafeValidator.remove_empty_reviews`**: elimina reseñas sin texto (`dropna` en `texto_review`).
+4. **`DataPreparation.prepare`** (solo para entrenar):
+   - se queda con `texto_review` y `rating_review` y quita filas con nulos,
+   - **elimina textos duplicados** para que la misma reseña no caiga a la vez en train y test (de 103.082 pasan a 103.055),
+   - crea la etiqueta `sentimiento` a partir de la nota (que en el dataset viene en escala 10-50):
+
+| `rating_review` | Sentimiento | Reseñas tras deduplicar |
+|---|---|---:|
+| 10 o 20 | negativo | 16.665 |
+| 30 | neutro | 12.532 |
+| 40 o 50 | positivo | 73.858 |
+
+Como se ve, las clases están bastante desequilibradas (72 % positivas), y eso explica luego las métricas.
+
+Los duplicados solo se quitan para entrenar. Para los perfiles y las recomendaciones uso todas las reseñas.
+
+### 4.3. Features
+
+Hay dos tipos de features:
+
+- **Texto → TF-IDF** (`TfidfVectorizer(max_features=10000)`), ajustado solo con el conjunto de entrenamiento. Es la entrada del clasificador y, además, el mismo vectorizador lo reutilizo en el buscador de reseñas (así no tengo que entrenar otro).
+- **Perfil de cada cafetería** (`CafeProfiles`), que se calcula agrupando sus reseñas:
+  - `num_resenas` y `valoracion_media` (la media de `rating_review` dividida entre 10, para tenerla en escala 1-5),
+  - para 12 características, cuántas reseñas las mencionan. Cada característica es una expresión regular sobre el texto en minúsculas. Por ejemplo `focus_tranquilo` busca "sitio tranquilo", "poco ruido", "ideal para concentrarse"..., `focus_trabajar` busca "ideal para estudiar", "buen wifi", "hay enchufes"..., `trending_matcha` busca "matcha", "flat white", "café de especialidad"... y cada una positiva tiene su negativa (`focus_ruidoso`, `focus_no_trabajar`, `social_mal_ambiente`, `social_no_grupos`),
+  - si una reseña activa a la vez la versión positiva y la negativa (por ejemplo "tranquilo" y "mucho ruido"), **la positiva no se cuenta**, para no premiar señales contradictorias,
+  - una reseña de ejemplo (220 caracteres) por característica, para poder enseñarla.
+
+### 4.4. Modelo e IA
+
+Ver secciones 5, 6 y 7.
+
+### 4.5. Pipeline batch (`starter/pipeline.py`)
+
+Además de la API, hay un pipeline por lotes que junta las piezas: carga y valida las reseñas, coge **una reseña por cafetería** (760), predice su sentimiento con el modelo sklearn, le pide a la IA (o al mock) los aspectos (ruido, ambiente, bebidas, comida, precio, comodidad, atención) y guarda todo en `outputs/resultados_pipeline_<modo>.csv`. Va dejando logs de progreso cada 50 reseñas. En modo `real` lo limito a 5 reseñas para no gastar llamadas. Después, `starter/review_summary.py` cuenta por cafetería cuántas opiniones positivas y negativas hay de cada aspecto (`outputs/resumen_opiniones.csv`).
+
+Con el dataset completo en mock tarda unos 2,5 segundos en procesar las 760 cafeterías.
+
+---
+
+## 5. El modelo de scikit-learn
+
+**Qué predice:** el sentimiento de una reseña (`negativo`, `neutro`, `positivo`) a partir de su texto.
+
+**Algoritmo:** `TfidfVectorizer(max_features=10000)` + `LogisticRegression(max_iter=1000)` (resto de hiperparámetros por defecto: solver `lbfgs`, `C=1.0`, sin `class_weight`).
+
+En el Proyecto II probé también un Random Forest, pero me quedé con la regresión logística porque daba mejores resultados en validación y es mucho más ligera (entrena en segundos y el `.joblib` ocupa unos 240 KB).
+
+**Cómo se entrena** (`python -m starter.train`):
+
+1. Carga, valida y prepara los datos como en la sección 4.2.
+2. Divide **estratificado** en 60 % train / 20 % validación / 20 % test con `random_state=42` (61.833 / 20.611 / 20.611 reseñas).
+3. Ajusta el TF-IDF solo con train y entrena la regresión logística.
+4. Evalúa en validación y test: accuracy, F1-macro, `classification_report` y matriz de confusión.
+5. Guarda `models/model.joblib`, `models/vectorizer.joblib` y `outputs/metrics.json`.
+
+**Métricas reales.** He vuelto a evaluar el modelo que está en `models/` sobre la misma partición y he vuelto a entrenarlo desde cero para comprobar que se reproduce:
+
+| | Validación | Test |
 |---|---:|---:|
-| Accuracy | 0.8502 | 0.8523 |
-| F1-macro | 0.6859 | 0.6876 |
+| Accuracy (modelo incluido en `models/`) | 0,8502 | 0,8523 |
+| F1-macro (modelo incluido en `models/`) | 0,6859 | 0,6876 |
+| Accuracy (reentrenado ahora, sklearn 1.9.1) | 0,8504 | 0,8517 |
+| F1-macro (reentrenado ahora, sklearn 1.9.1) | 0,6861 | 0,6866 |
 
-El modelo obtiene una **accuracy del 85,23 % en test**.
+Las diferencias en el cuarto decimal vienen de la versión de las librerías. El entrenamiento completo tarda unos 7 segundos.
 
-El F1-macro indica que existen diferencias de rendimiento entre las clases, especialmente por la dificultad de clasificar reseñas neutras y el desequilibrio del dataset.
+Detalle por clase en test (modelo incluido):
 
-Las métricas completas se guardan en:
+| Clase | Precision | Recall | F1 | Soporte |
+|---|---:|---:|---:|---:|
+| negativo | 0,821 | 0,771 | 0,795 | 3.333 |
+| neutro | 0,556 | 0,249 | 0,344 | 2.507 |
+| positivo | 0,879 | 0,973 | 0,923 | 14.771 |
 
-`outputs/metrics.json`
+Matriz de confusión en test (filas = real, columnas = predicho, orden negativo/neutro/positivo):
 
-Este archivo incluye el informe de clasificación y la matriz de confusión.
+```
+[[ 2569   240   524]
+ [  420   625  1462]
+ [  140   259 14372]]
+```
 
-### Guardado del modelo
+Lo que me dicen estos números: el modelo va bien con positivas y negativas, pero **las neutras las confunde mucho** (sobre todo con positivas). Tiene sentido, porque una reseña de 3 estrellas suele mezclar cosas buenas y malas, y además es la clase con menos ejemplos. Para lo que lo uso en el recomendador (quedarme con reseñas positivas como evidencia) me vale, porque la precisión de la clase positiva es alta.
 
-El entrenamiento genera dos archivos mediante `joblib`:
-
-- `models/model.joblib`: modelo de regresión logística.
-- `models/vectorizer.joblib`: vectorizador TF-IDF.
-
-**Ambos archivos están incluidos en GitHub**, por lo que se pueden realizar predicciones sin volver a entrenar.
-
----
-
-## 5. Sistema de recomendaciones
-
-### Perfiles de cafeterías
-
-La clase `CafeProfiles`, implementada en `starter/profiles.py`, analiza las reseñas y genera perfiles de los establecimientos.
-
-Se identifican menciones relacionadas con:
-
-- Tranquilidad y ruido.
-- Estudiar o trabajar.
-- Ambiente social.
-- Grupos de amigos.
-- Matcha y brunch.
-- Originalidad.
-- Lugares escondidos.
-
-Los perfiles se pueden guardar en:
-
-`outputs/perfiles_cafeterias.csv`
-
-Cuando se ejecuta el recomendador, los perfiles se generan directamente a partir del dataset utilizado para evitar mezclar información del conjunto completo con la muestra.
-
-### Búsqueda mediante TF-IDF
-
-La clase `ReviewSearch` permite recuperar reseñas relacionadas con la petición del usuario.
-
-El proceso consiste en:
-
-1. Transformar la consulta utilizando TF-IDF.
-2. Calcular la similitud coseno con las reseñas.
-3. Seleccionar las reseñas relevantes.
-4. Utilizar el modelo de sentimientos para identificar opiniones clasificadas como positivas.
-5. Seleccionar hasta tres reseñas por cafetería.
-6. Calcular una puntuación de relevancia suavizada.
-
-También se recupera una reseña real que se utiliza para explicar la recomendación.
-
-### Ranking personalizado
-
-La clase `CafeRecommender` permite recomendar cafeterías mediante cuatro modos predefinidos o una petición libre.
-
-En el modo libre se combinan:
-
-- Relevancia de las reseñas recuperadas.
-- Evidencias disponibles.
-- Valoración general de la cafetería.
-
-La puntuación final experimental utiliza:
-
-- **70 %:** relevancia relativa de la búsqueda.
-- **30 %:** valoración general ponderada.
-
-Los pesos todavía no han sido optimizados mediante una evaluación formal.
-
-**La puntuación final es un valor de ranking, no una probabilidad de satisfacción.**
+**Inferencia:** `SentimentPredictor` (en `starter/predict.py`) carga los dos `.joblib` y tiene `predict(texto)` para una reseña y `predict_reviews(df)` para un DataFrame. Desde fuera se usa con `POST /analyze`.
 
 ---
 
-## 6. Inteligencia Artificial Generativa: NVIDIA
+## 6. Cómo funciona el recomendador
 
-El proyecto integra la API de **NVIDIA** mediante la librería `openai`, utilizando un endpoint compatible con OpenAI.
+Toda la recomendación pasa por `POST /recommend`, que según lo que le llegue elige uno de estos cuatro caminos (lógica en `app/routers/recommend.py`):
 
-La integración se encuentra en:
+| Petición | Modo IA | Motor que se usa |
+|---|---|---|
+| hay texto | `real` | Motor inteligente (`recommend_intelligent`) |
+| `mode = "libre"` | `mock` | Búsqueda libre del Proyecto II (`recommend_from_text`) |
+| modo + preferencias + texto | `mock` | Ranking híbrido de COFI Match (`recommend_match`) |
+| modo + preferencias, sin texto | cualquiera | Recomendación por modo (`recommend`) |
 
-`starter/ia_client.py`
+`RecommendationService` carga el CSV y calcula los perfiles **una sola vez** (la primera petición), y el buscador de reseñas también se crea bajo demanda.
 
-### Funcionalidades
+### 6.1. Recomendación por modo (`CafeRecommender.recommend`)
 
-La clase `AIClient` implementa tres funcionalidades principales.
+Cada modo tiene dos preferencias, y cada preferencia apunta a una característica positiva y, a veces, a su negativa:
 
-#### Análisis de reseñas
+| Modo | Preferencia | Señal positiva | Señal negativa |
+|---|---|---|---|
+| focus | quiet | `focus_tranquilo` | `focus_ruidoso` |
+| focus | work | `focus_trabajar` | `focus_no_trabajar` |
+| social | chat | `social_ambiente` | `social_mal_ambiente` |
+| social | friends | `social_grupos` | `social_no_grupos` |
+| trendy | coffee | `trending_matcha` | - |
+| trendy | brunch | `trending_brunch` | - |
+| surprise | original | `discovery_original` | - |
+| surprise | hidden | `discovery_escondido` | - |
 
-NVIDIA analiza siete características:
+Pasos:
 
-- Ruido.
-- Ambiente.
-- Bebidas.
-- Comida.
-- Precio.
-- Comodidad.
-- Atención.
+1. Me quedo con cafeterías con **al menos 10 reseñas**.
+2. **Puntuación base**: media bayesiana de la valoración, para que una cafetería con 3 reseñas de 5 estrellas no gane a una con 800 de 4,5:
+   `score_base = (n · media + 20 · media_global) / (n + 20) / 5 · 100`
+3. **Compatibilidad** de cada preferencia:
+   - con señal negativa: `(pos − neg) / (pos + neg + 5)` (va de −1 a 1),
+   - sin señal negativa: `pos / (pos + 10)`.
+   Si se eligen varias preferencias, se hace la media.
+4. `score = score_base + 15 · compatibilidad`, y además en *trendy* sumo hasta 5 puntos por popularidad (número de reseñas) y en *surprise* hasta 5 puntos por lo contrario, para premiar sitios menos conocidos.
+5. Quito las cafeterías sin ninguna evidencia y ordeno por compatibilidad y después por score.
 
-Para cada característica devuelve una etiqueta:
+Ejemplo real con el dataset completo (`focus` + `quiet`, `work`): La Bicicleta Cafe, Cafe de la Luz, Monkee Koffee, Federal Cafe, La General.
 
-`positivo`, `negativo`, `neutro` o `no_mencionado`.
+### 6.2. Búsqueda libre (`recommend_from_text` + `ReviewSearch.rank_cafes`)
 
-#### Interpretación de preferencias
+1. La IA interpreta la petición en 5 preferencias booleanas (`quiet`, `work`, `wifi`, `matcha`, `brunch`). En mock se hace buscando palabras clave.
+2. Amplío la consulta original con palabras asociadas a las preferencias activas (por ejemplo `work` añade "estudiar trabajar ordenador portátil").
+3. `ReviewSearch` vectoriza la consulta con el TF-IDF y calcula la **similitud coseno** con todas las reseñas.
+4. Me quedo con las reseñas con similitud > 0 y les paso el **clasificador de sentimiento**: solo cuentan las que el modelo predice como **positivas** (una reseña que dice "imposible estudiar aquí" se parece a "estudiar" pero no es una recomendación).
+5. Cojo como mucho las **3 reseñas más parecidas por cafetería** y exijo que la cafetería tenga al menos 5 reseñas en total.
+6. Puntuación suavizada para que una sola reseña muy parecida no dispare a una cafetería: `score = (k_rel · sim_media + 3 · sim_media_global) / (k_rel + 3)`.
+7. Combino relevancia y calidad: `final_score = 0,7 · (score / score_max) + 0,3 · score_base / 100`.
+8. Para cada una de las 5 mejores, la IA escribe una explicación a partir de la reseña real que mejor encaja.
 
-En el modo libre, NVIDIA interpreta las preferencias del usuario, identificando características como:
+Los pesos 70/30 los elegí a ojo probando consultas; no los he optimizado con una evaluación formal. La puntuación final es un valor para ordenar, no una probabilidad.
 
-- Tranquilidad.
-- Estudiar o trabajar.
-- Wifi.
-- Matcha.
-- Brunch.
+### 6.3. Ranking híbrido de COFI Match (`recommend_match`)
 
-El sistema conserva también el texto original de la petición para realizar la búsqueda de reseñas.
+Es lo que usa el asistente por pasos cuando hay modo, preferencias y texto:
 
-#### Explicación de recomendaciones
+1. Ranking por modo (6.1) y ranking por texto (6.2), cada uno con hasta 100 candidatas, y uno los dos conjuntos.
+2. `puntos_modo` = compatibilidad pasada a [0, 1]; `puntos_texto` = score de similitud normalizado por el máximo; `puntos_valoracion` = valoración / 5.
+3. `score_match = 0,50 · modo + 0,35 · texto + 0,15 · valoración`.
+4. Si el texto indica que busca algo barato (expresiones como "barato", "económico", "asequible", "presupuesto"...), miro el `priceInterval` del CSV ($ = 1, $$ = 0,5, $$$ = 0) y recalculo `score_match = 0,6 · score_match + 0,4 · precio`.
+5. Explicación con IA usando una reseña real de cada cafetería.
 
-NVIDIA genera explicaciones breves basadas en una reseña real recuperada por el sistema.
+### 6.4. Motor inteligente (solo con NVIDIA real)
 
-El objetivo es justificar las recomendaciones sin inventar características que no estén respaldadas por las opiniones.
+Es la parte de la que estoy más contenta, porque permite peticiones abiertas:
 
-### Modos de funcionamiento
+1. `extract_preferences`: la IA separa la petición en preferencias libres ("ambiente tranquilo", "disponibilidad de enchufes", "ambiente estilo Harry Potter"...).
+2. `expand_preferences`: para cada preferencia genera de 4 a 6 términos de búsqueda en español e inglés.
+3. `search_preferences`: busco reseñas para cada término y agrupo por cafetería; cada candidata guarda hasta 3 reseñas de evidencia por preferencia. Ordeno por cobertura (cuántas preferencias tienen evidencia) y similitud y me quedo con 15.
+4. `evaluate_candidates`: la IA lee las evidencias y, para cada preferencia y cafetería, dice si está `confirmed`, `partial`, `mixed`, `unknown` o `contradicted`.
+5. Calculo la compatibilidad con pesos 1 / 0,5 / 0,25 / 0 / 0, la cobertura de evidencia (% de preferencias que no son `unknown`) y ordeno por compatibilidad, menos contradicciones, más confirmadas y similitud.
+6. `generate_recommendation_texts`: la IA redacta una explicación natural; si falla, uso una explicación generada por código ("Las reseñas respaldan estas preferencias: ...").
 
-| Modo | Descripción |
+La IA no inventa cafeterías ni puntuaciones: los candidatos salen siempre de la búsqueda en reseñas reales y la puntuación la calcula mi código.
+
+---
+
+## 7. IA generativa (NVIDIA) y modo mock
+
+- **Proveedor:** API de NVIDIA (`https://integrate.api.nvidia.com/v1`) a través del SDK `openai`, porque el endpoint es compatible con OpenAI.
+- **Modelo:** el de `NVIDIA_MODEL` (por defecto `nvidia/nemotron-3.5-super-vl-120b-a12b`), con `temperature=0.1`.
+- **Código:** `starter/ia_client.py`, clase `AIClient`.
+- **Robustez:** se pide JSON, se limpian las marcas de Markdown, se valida la estructura y se reintenta hasta 3 veces si la respuesta se corta o no es un JSON válido. Los errores de conexión se convierten en `RuntimeError`, que la API devuelve como 503.
+
+Métodos: `analyze_review`, `interpret_preferences`, `extract_preferences`, `expand_preferences`, `evaluate_candidates`, `generate_recommendation_texts`, `explain_recommendation`.
+
+**Cambiar entre mock y real** con la variable `MODO_IA`:
+
+| `MODO_IA` | Qué pasa |
 |---|---|
-| `mock` | Simula las respuestas sin conectarse a NVIDIA. |
-| `real` | Realiza llamadas a NVIDIA para analizar reseñas, interpretar preferencias y generar explicaciones. |
+| `mock` (por defecto) | No hay llamadas de red. Los aspectos de una reseña se detectan por palabras clave (ver abajo), las preferencias también, la evaluación devuelve `unknown` y las explicaciones son una frase fija. Es lo que usan los tests, el CI y Docker por defecto |
+| `real` | Llama a NVIDIA. Necesita `NVIDIA_API_KEY`; si falta, `AIClient` lanza un error al crearse |
 
-El modo `mock` permite desarrollar, ejecutar pruebas y demostrar el proyecto sin consumir llamadas a la API.
+**El mock del análisis de reseñas.** Al principio devolvía `no_mencionado` en los siete aspectos, y en la página "Tu opinión" quedaba muy pobre. Lo cambié por un análisis sencillo por reglas (`analisis_mock` en `ia_client.py`): parto la reseña en frases (por comas, puntos, "pero" y "aunque"), busco en cada frase palabras de cada aspecto ("ruido", "tranquilo"... para ruido; "camarero", "amable"... para atención) y decido la polaridad contando palabras positivas y negativas de esa frase, dándole la vuelta si hay una negación ("no estaba bueno"). Por ejemplo, *"El café estaba buenísimo y el personal muy amable, aunque había mucho ruido"* sale con bebidas y atención positivas y ruido negativo. Es mucho más tonto que el LLM, pero devuelve exactamente el mismo formato, es determinista (va bien para los tests) y no gasta llamadas.
 
-El modo `real` utiliza inteligencia artificial generativa y necesita una clave de NVIDIA válida.
+Por qué el mock está justificado: deja probar todo el flujo sin clave, sin coste y sin depender de la red, y la interfaz es la misma que en real (mismos métodos y mismos formatos de salida), así que para pasar a producción solo hay que cambiar la variable de entorno. Lo comprobé en real en su momento (pipeline con 5 reseñas, todas con HTTP 200; recomendador libre e inteligente; y la generación de `rankings.json`).
 
-### Pruebas realizadas
-
-Hemos comprobado el pipeline en ambos modos.
-
-En modo `mock`:
-
-- Se procesaron 760 cafeterías utilizando el dataset completo.
-- Se procesaron 145 cafeterías utilizando la muestra.
-
-En modo `real`:
-
-- Se analizaron cinco reseñas de cinco cafeterías.
-- Las cinco peticiones a NVIDIA devolvieron HTTP 200.
-- Los resultados se guardaron en `outputs/resultados_pipeline_real.csv`.
-- Se generó un resumen mediante `starter.review_summary`.
-
-También se comprobó el recomendador en modo `real`, verificando que NVIDIA interpreta preferencias y genera explicaciones basadas en reseñas recuperadas.
-
-El archivo `AI_USAGE.md` contiene información adicional sobre la integración de IA y las pruebas realizadas.
+El `.env` se busca en la carpeta del proyecto y, si no está, en la carpeta padre. Las variables que ya existan en el entorno (Docker, Render) tienen prioridad.
 
 ---
 
-## 7. Estructura del proyecto
+## 8. Los extras que añadí
 
-La estructura principal es:
+### Rankings
 
-    Proyecto_ii/
-    ├── starter/
-    │   ├── __init__.py
-    │   ├── loader.py
-    │   ├── validator.py
-    │   ├── data_preparation.py
-    │   ├── train.py
-    │   ├── predict.py
-    │   ├── profiles.py
-    │   ├── review_search.py
-    │   ├── recommender.py
-    │   ├── ia_client.py
-    │   ├── pipeline.py
-    │   ├── review_summary.py
-    │   └── create_sample.py
-    │
-    ├── tests/
-    │   ├── test_predict.py
-    │   ├── test_profiles.py
-    │   ├── test_review_search.py
-    │   ├── test_ia_client.py
-    │   ├── test_recommender.py
-    │   └── test_pipeline.py
-    │
-    ├── data/
-    │   └── cafeterias_muestra.csv
-    │
-    ├── models/
-    │   ├── model.joblib
-    │   └── vectorizer.joblib
-    │
-    ├── outputs/
-    │   └── metrics.json
-    │
-    ├── .env.example
-    ├── .gitignore
-    ├── requirements.txt
-    ├── AI_USAGE.md
-    └── README.md
+En `starter/ranking_service.py` hay 10 categorías (estudiar, brunch, café de especialidad, románticas, amigos, repostería, matcha, originales, calidad-precio y joyas escondidas), cada una con un título, un icono, una descripción y una **consulta en lenguaje natural**. `python generar_rankings.py` fuerza `MODO_IA=real`, pasa cada consulta por el motor inteligente (6.4), numera las 10 primeras y lo guarda todo en `data/rankings.json` con la fecha y el proveedor. La API solo lee ese JSON (`GET /rankings`), así que la página carga al momento y no gasta llamadas a la IA en cada visita. El fichero actual se generó con NVIDIA real y tiene 10 cafeterías por categoría.
 
-El dataset completo y los CSV generados durante la ejecución se conservan localmente y no se incluyen en el repositorio.
+### Club COFI (comunidad)
+
+`starter/community_service.py` guarda en SQLite tres tablas: `users`, `reviews` y `sessions`.
+
+- Registro con validación de nombre, correo y contraseña (8 a 128 caracteres). La contraseña se guarda con hash (`werkzeug.security`).
+- Login: genera un token aleatorio (`secrets.token_urlsafe`) válido 1 día; en la base de datos solo se guarda su SHA-256.
+- Las peticiones protegidas mandan `Authorization: Bearer <token>`.
+- Cada reseña (1 a 5 estrellas, 20 a 3000 caracteres, una por cafetería y usuario) suma **50 puntos** en la misma transacción.
+- Niveles: Coffee Lover (< 200), Coffee Explorer (< 500), Coffee Master (≤ 1000) y Coffee Legend.
+
+### Tu opinión
+
+Página donde escribes una reseña y la API te devuelve el sentimiento (modelo sklearn) y los 7 aspectos (IA).
+
+### Catálogo y ficha
+
+El catálogo lista todas las cafeterías con su valoración, precio y categorías; la ficha enseña estadísticas, dos reseñas (primero en español, porque el dataset tiene reseñas en varios idiomas), el enlace a TripAdvisor y un registro/votación **de demostración** (solo en la sesión, no se guarda). La imagen de portada de la ficha es una ilustración generada con IA, no una foto del local.
+
+Los datos salen de `GET /cafes` y `GET /cafes/<id>` (`starter/catalog_service.py`). El servicio reutiliza el DataFrame que ya tiene cargado el recomendador en vez de leer el CSV otra vez, para no tener el dataset dos veces en memoria.
+
+### Blog, etapas y participación
+
+Contenido estático de la portada: carrusel de fotos del blog, las tres etapas de la plataforma (encuentra tu lugar, recomienda y participa, consigue puntos) y un formulario de participación para cafeterías o colaboradores.
 
 ---
 
-## 8. Instalación
+## 9. La API
 
-El proyecto utiliza Python, scikit-learn y la API de NVIDIA.
+Hecha con **Flask** (`api.py`), con los routers como *blueprints*. Los servicios pesados (modelo y dataset) se cargan bajo demanda, la primera vez que se usan. Cada respuesta de `/analyze` y `/recommend` lleva un `request_id` y la latencia, y los errores se devuelven como JSON (400 entrada inválida, 503 si falla una dependencia como NVIDIA, 500 error interno).
 
-La instalación se ha probado con Python 3.14.7 y `uv` desde un clon nuevo de GitHub.
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/health` | Comprueba que existen el dataset, el modelo y el vectorizador. 200 `ok` o 503 `degraded` |
+| GET | `/metrics` | Peticiones por endpoint, latencia media, códigos de estado, errores 5xx, uptime, modo IA, info del modelo y de los datos, y los últimos 50 logs |
+| POST | `/analyze` | `{"text": ...}` → sentimiento (sklearn) + aspectos (IA) |
+| POST | `/recommend` | `{"mode", "preferences", "text"}` → recomendaciones (ver tabla de la sección 6) |
+| GET | `/cafes` | Catálogo de las 760 cafeterías (nombre, ciudad, valoración, precio, categorías, nº de reseñas). Admite `?q=` para buscar por nombre |
+| GET | `/cafes/<itemId>` | Ficha de una cafetería: datos, estadísticas (nº de reseñas y media) y dos reseñas. 404 si no existe |
+| GET | `/rankings` | Todos los rankings de `rankings.json` |
+| GET | `/rankings/<categoria>` | Un ranking (404 si no existe la categoría) |
+| POST | `/community/register` | Crea usuario y devuelve token |
+| POST | `/community/login` | Devuelve token |
+| POST | `/community/logout` | Cierra la sesión |
+| GET | `/community/profile` | Perfil, puntos, nivel y reseñas del usuario (token) |
+| GET | `/community/cafes` | Lista de cafeterías (id y nombre) |
+| POST | `/community/reviews` | Publica una reseña y suma puntos (token) |
 
-### Crear el entorno virtual
+Ejemplos (con la API en `http://localhost:8000`):
 
-Desde `Proyecto_ii`:
+```bash
+curl http://localhost:8000/health
+# {"checks":{"api":true,"data":true,"model":true,"vectorizer":true},"status":"ok"}
 
-    uv venv
+curl -X POST http://localhost:8000/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Sitio tranquilo, el café buenísimo y la atención muy amable"}'
+# {"sentiment":"positivo","features":{...},"provider":"mock","model":"sklearn","request_id":"...","latency_ms":60.5,...}
 
-Activar el entorno en Git Bash:
+curl -X POST http://localhost:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{"mode": "focus", "preferences": ["quiet", "work"]}'
 
-    source .venv/Scripts/activate
+curl -X POST http://localhost:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{"mode": "libre", "text": "cafetería tranquila para estudiar con buen matcha"}'
 
-### Instalar dependencias
+curl -X POST http://localhost:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{"mode": "focus", "preferences": ["quiet"], "text": "que sea barata y tenga enchufes"}'
 
-    uv pip install -r requirements.txt
+curl "http://localhost:8000/cafes?q=bicicleta"
+# {"cafes":[{"itemId":"4756767","name":"La Bicicleta Cafe","n_reviews":1033,"rating":3.5,...}],"total":1}
 
-Las principales librerías utilizadas son:
+curl http://localhost:8000/cafes/4756767
+# {"cafe":{...},"stats":{"media":3.64,"reviews":1033},"reviews":[{"rating":...,"texto":"..."}, ...]}
 
-- `pandas`
-- `numpy`
-- `scikit-learn`
-- `joblib`
-- `openai`
-- `python-dotenv`
-- `pytest`
+curl -X POST http://localhost:8000/community/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "demo@cofi.app", "password": "cofi2026"}'
+# {"token":"..."}
 
-### Configuración de NVIDIA
+curl http://localhost:8000/rankings/brunch
+curl http://localhost:8000/metrics
+```
 
-El repositorio incluye `.env.example`.
-
-Para ejecutar NVIDIA en modo real, crear un archivo `.env` local con:
-
-    MODO_IA=real
-    NVIDIA_API_KEY=TU_CLAVE_AQUI
-    NVIDIA_MODEL=nvidia/nemotron-3.5-super-vl-120b-a12b
-
-El archivo `.env` contiene información privada y no debe subirse a GitHub.
-
-Para ejecutar sin utilizar NVIDIA se puede configurar:
-
-    MODO_IA=mock
+Con el dataset completo, la primera recomendación tarda 2 a 4 segundos (carga del CSV y cálculo de perfiles) y las siguientes son mucho más rápidas.
 
 ---
 
-## 9. Ejecución del proyecto
+## 10. El dashboard / web
 
-Todos los comandos deben ejecutarse desde la carpeta `Proyecto_ii`, con el entorno virtual activado.
+`dashboard.py` monta la web: aplica los estilos de `static/`, pinta el menú y decide qué página enseñar según el parámetro `?pagina=` de la URL. Todas las llamadas al backend van a la URL de la variable **`API_URL`** (por defecto `http://127.0.0.1:8000`), así que la misma web sirve en local, en Docker o apuntando a una API desplegada.
 
-### 9.1. Entrenar el modelo
+**Línea de producto** (explorar datos, lanzar predicciones y ver resultados):
 
-Requiere el dataset completo en:
+| Página | URL | Qué hace | Cómo obtiene los datos |
+|---|---|---|---|
+| Inicio | `?pagina=inicio` | Portada, cómo funciona, puntos y niveles, etapas, blog, participación | Estático |
+| Cafeterías | `?pagina=explorar` | Elegir modo y pasar por el asistente COFI Match; enseña las recomendaciones con su explicación | `POST /recommend` |
+| Catálogo | `?pagina=catalogo` | Todas las cafeterías, con buscador y paginación | `GET /cafes` |
+| Ficha | `?pagina=ficha&id=<itemId>` | Ficha de una cafetería | `GET /cafes/<id>` |
+| Ranking | `?pagina=ranking` | Podio y lista de cada ranking temático | `GET /rankings` |
+| Tu opinión | `?pagina=opinion` | Analizar una reseña | `POST /analyze` |
+| Club COFI | `?pagina=comunidad` | Registro, login, perfil, publicar reseñas, puntos (usuario de demo: `demo@cofi.app` / `cofi2026`) | `/community/*` |
+| Blog | `?pagina=blog` | Artículos y carrusel | Estático |
 
-`data/cafeterias_limpias.csv`
+**Línea de operación:**
 
-Comando:
+| Página | URL | Qué hace |
+|---|---|---|
+| Estado | `?pagina=estado` | Estado general y comprobaciones de `/health`; métricas de `/metrics` (peticiones, errores 5xx, uptime, modo IA, tabla de latencias por endpoint); estado del modelo (fichero, fecha, si está cargado, clases, tamaño del vocabulario) y de los datos (CSV usado, reseñas y cafeterías cargadas, fecha de `rankings.json`); y una tabla con los **logs recientes** de la API |
 
-    python -m starter.train
-
-Este comando:
-
-1. Carga y valida los datos.
-2. Prepara las etiquetas de sentimiento.
-3. Divide los datos en entrenamiento, validación y test.
-4. Entrena la regresión logística.
-5. Calcula las métricas.
-6. Guarda el modelo y el vectorizador.
-
-### 9.2. Generar perfiles
-
-    python -m starter.profiles
-
-Utiliza el dataset completo si existe y, en caso contrario, la muestra de 300 reseñas.
-
-Genera:
-
-`outputs/perfiles_cafeterias.csv`
-
-### 9.3. Ejecutar el pipeline
-
-**Modo mock:**
-
-    MODO_IA=mock python -m starter.pipeline
-
-**Modo real:**
-
-    MODO_IA=real python -m starter.pipeline
-
-El pipeline:
-
-1. Carga las reseñas.
-2. Valida las columnas.
-3. Selecciona una reseña por cafetería.
-4. Predice el sentimiento utilizando el modelo sklearn.
-5. Analiza las características con NVIDIA o su versión simulada.
-6. Guarda los resultados en CSV.
-
-Los resultados se guardan en:
-
-- `outputs/resultados_pipeline_mock.csv`
-- `outputs/resultados_pipeline_real.csv`
-
-El pipeline incluye logs de inicio, progreso y finalización.
-
-En modo `real` se limita el análisis a cinco reseñas para evitar llamadas innecesarias a la API.
-
-### 9.4. Ejecutar el recomendador
-
-**Modo mock:**
-
-    MODO_IA=mock python -m starter.recommender
-
-**Modo real con NVIDIA:**
-
-    MODO_IA=real python -m starter.recommender
-
-Al iniciar el programa aparece:
-
-    CAFÉ MATCH
-    Modos: focus, social, trendy, surprise, libre
-    Elige un modo:
-
-En el modo libre, el usuario escribe lo que busca.
-
-Por ejemplo:
-
-    Quiero una cafetería tranquila para estudiar
-
-El sistema interpreta las preferencias, recupera reseñas relevantes y devuelve hasta tres cafeterías con su valoración, puntuación y explicación.
-
-### 9.5. Generar resumen de opiniones
-
-Después de ejecutar el pipeline en modo `real`:
-
-    python -m starter.review_summary
-
-Este comando utiliza:
-
-`outputs/resultados_pipeline_real.csv`
-
-Y genera:
-
-`outputs/resumen_opiniones.csv`
-
-El resumen contiene los conteos de opiniones positivas y negativas por característica y cafetería.
-
-### 9.6. Generar la muestra
-
-Si se dispone del dataset completo:
-
-    python -m starter.create_sample
-
-Genera:
-
-`data/cafeterias_muestra.csv`
-
-La muestra contiene 300 reseñas reales seleccionadas para incluir características útiles en los diferentes modos de recomendación.
+**Evidencia de que la web usa el backend real:** ver la sección 15 (capturas y cómo comprobarlo).
 
 ---
 
-## 10. Reproducibilidad
+## 11. Instalación y uso
 
-El proyecto permite dos formas de ejecución.
+Todo se ejecuta desde la carpeta `Proyecto_iii`. Lo he probado con Python 3.13 (y en mi ordenador con 3.14 usando `uv`).
 
-### Ejecución con el dataset completo
+### Instalar
 
-Si existe:
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows (Git Bash): source .venv/Scripts/activate
+pip install -r requirements.txt
+cp .env.example .env             # y rellenar si se quiere usar NVIDIA real
+```
 
-`data/cafeterias_limpias.csv`
+### Entrenar
 
-El pipeline y el recomendador utilizan las 103.082 reseñas originales.
+Necesita el dataset completo (`data/cafeterias_limpias.csv.gz`, que ya está en el repo).
 
-### Ejecución con la muestra
+```bash
+python -m starter.train
+```
 
-Si no existe el dataset completo, utilizan automáticamente:
+Sobrescribe `models/*.joblib` y `outputs/metrics.json`. No hace falta para usar la app, porque los modelos ya están en el repo.
 
-`data/cafeterias_muestra.csv`
+### Inferir
 
-De esta manera, el proyecto puede ejecutarse directamente después de clonar GitHub.
+```bash
+# Una reseña desde Python
+python -c "from starter.predict import SentimentPredictor; print(SentimentPredictor().predict('El café buenísimo y el sitio precioso'))"
 
-Los perfiles se generan a partir del mismo dataset utilizado para las recomendaciones, evitando mezclar información de distintas versiones.
+# Desde la API
+curl -X POST http://localhost:8000/analyze -H "Content-Type: application/json" -d '{"text": "Tardaron una hora y el camarero fue muy borde"}'
 
-### Comprobación desde GitHub
+# Pipeline batch (una reseña por cafetería)
+MODO_IA=mock python -m starter.pipeline
 
-Se realizó una instalación limpia del repositorio:
+# Perfiles de cafeterías -> outputs/perfiles_cafeterias.csv
+python -m starter.profiles
 
-1. Clonación desde GitHub.
-2. Creación de un entorno virtual.
-3. Instalación de las dependencias.
-4. Ejecución del recomendador en modo `mock`.
-5. Ejecución de los tests automáticos.
+# Recomendador por terminal (el del Proyecto II)
+MODO_IA=mock python -m starter.recommender
+```
 
-La aplicación detectó correctamente la muestra y generó tres recomendaciones.
+### Arrancar la API
 
-**La muestra permite probar el sistema, pero no reproducir las métricas originales del entrenamiento completo.**
+```bash
+python api.py                                         # desarrollo, puerto 8000 (o $PORT)
+gunicorn api:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 180   # como en producción
+```
 
----
+Comprobar: `curl http://localhost:8000/health`.
 
-## 11. Tests y calidad
+### Arrancar el dashboard
 
-El proyecto utiliza `pytest` para comprobar el funcionamiento de sus componentes.
+En otra terminal, con la API encendida:
 
-Se incluyen pruebas para:
+```bash
+API_URL=http://localhost:8000 streamlit run dashboard.py
+```
 
-- Predicción de sentimientos.
-- Generación de perfiles.
-- Búsqueda de reseñas.
-- Cliente de NVIDIA.
-- Recomendador personalizado.
-- Ejecución del pipeline.
+Se abre en `http://localhost:8501`.
 
-Para ejecutar todos los tests:
+### Otros scripts
 
-    python -m pytest -q
+```bash
+python generar_rankings.py                 # regenera rankings.json (necesita NVIDIA real)
+python actualizar_resenas.py               # añade las reseñas del club al dataset
+python -m starter.review_summary           # tras el pipeline en modo real
+python -m starter.create_sample            # regenera la muestra de 300 reseñas
+python -m starter.ubicaciones_geoapify     # necesita GEOAPIFY_API_KEY
+```
 
-Último resultado comprobado:
+### Variables de entorno
 
-    24 passed
-
-Los 24 tests también se superaron desde una instalación limpia de GitHub.
-
-Los tests automáticos no realizan llamadas reales a NVIDIA, evitando depender de una conexión externa o de una clave privada.
-
----
-
-## 12. Limitaciones
-
-El proyecto presenta algunas limitaciones:
-
-- TF-IDF depende de coincidencias entre palabras y no interpreta completamente el significado de los textos.
-- Una reseña positiva puede contener comentarios negativos sobre características concretas.
-- Las preferencias detectadas no se verifican todavía de forma individual para cada cafetería.
-- La relevancia de una reseña no garantiza que el establecimiento cumpla todas las preferencias.
-- Los pesos del ranking son experimentales y requieren evaluación adicional.
-- Las reseñas son históricas, por lo que algunas características pueden haber cambiado.
-- NVIDIA puede generar interpretaciones incorrectas y sus explicaciones deben considerarse orientativas.
-- La muestra de 300 reseñas permite demostrar el funcionamiento, pero no representa estadísticamente el dataset completo.
-
----
-
-## 13. Continuidad hacia el Proyecto III
-
-El Proyecto II constituye la base técnica del **Proyecto III (Trabajo Final)**.
-
-En esta entrega ya se han desarrollado:
-
-- Carga y validación de datos.
-- Pipeline automatizado con logs.
-- Modelo de Machine Learning entrenado.
-- Persistencia e inferencia del modelo.
-- Sistema de recomendación.
-- Integración de NVIDIA en modo `mock` y `real`.
-- Tests automáticos.
-- Configuración y documentación del proyecto.
-
-### Mejoras previstas para el Proyecto III
-
-#### Aplicación interactiva con Streamlit
-
-Se desarrollará una interfaz para que los usuarios puedan introducir sus preferencias y visualizar las cafeterías recomendadas.
-
-#### API con FastAPI
-
-Se plantea incorporar una API que permita consultar recomendaciones y predicciones del modelo, además de exponer operaciones de análisis con IA generativa.
-
-#### Validación y gestión de errores
-
-Se ampliará la validación de entradas, las respuestas de error y la robustez de las llamadas a servicios externos.
-
-#### Integración continua y despliegue
-
-Se incorporarán herramientas para ejecutar tests automáticamente y facilitar el despliegue de la aplicación.
-
-#### Monitorización
-
-Se estudiará cómo registrar errores, tiempos de respuesta, uso de la API y comportamiento de las recomendaciones.
-
-El objetivo es reutilizar los componentes desarrollados en el Proyecto II sin tener que reescribir el núcleo del sistema.
-
-Estas funcionalidades corresponden a la ampliación prevista y no se presentan como ya implementadas.
+| Variable | Para qué | Por defecto |
+|---|---|---|
+| `MODO_IA` | `mock` o `real` | `mock` |
+| `NVIDIA_API_KEY` | Clave de NVIDIA (solo en real) | - |
+| `NVIDIA_MODEL` | Modelo de NVIDIA | `nvidia/nemotron-3.5-super-vl-120b-a12b` |
+| `PORT` | Puerto de la API con `python api.py` | `8000` |
+| `CAFES_DATA_PATH` | Dataset que usa la API (opcional) | Automático: `.csv`, `.csv.gz` o muestra (`starter/rutas.py`) |
+| `COFI_DB_PATH` | Base de datos del club | `data/cofi.db` |
+| `API_URL` | URL de la API que usa el dashboard | `http://127.0.0.1:8000` |
+| `GEOAPIFY_API_KEY`, `COFI_USER_AGENT` | Scripts de ubicaciones | - |
 
 ---
 
-## 14. Referencias
+## 12. Tests y CI
 
-- Pérez-Núñez, P., Blanco, E., Bolón-Canedo, V. y Remeseiro, B. *TripAdvisor Restaurant Reviews*, versión 2.0.0. Zenodo. https://doi.org/10.5281/zenodo.14622324
-- Creative Commons. *Attribution 4.0 International (CC BY 4.0).* https://creativecommons.org/licenses/by/4.0/
-- Documentación adicional del uso de inteligencia artificial: [AI_USAGE.md](AI_USAGE.md)
+```bash
+python -m pytest -q
+```
+
+Último resultado: **66 passed** (en menos de 2 segundos). Ningún test llama a NVIDIA (se usa `MODO_IA=mock` o se sustituye la llamada con `monkeypatch`) y pasan también sin el CSV completo, solo con la muestra.
+
+| Fichero | Qué prueba |
+|---|---|
+| `test_api.py` | `/health` (ok y degradado), `/analyze` (ok, vacío, sin campo, caída de dependencia → 503), `/recommend` (ok, modo inválido, sin texto, caída → 503), `/metrics` (contadores y logs) |
+| `test_predict.py`, `test_pipeline.py` | Predicción de sentimiento y pipeline completo en mock sobre datos temporales |
+| `test_profiles.py` | Estadísticas y detección de características en perfiles |
+| `test_review_search.py` | Búsqueda, una reseña por cafetería, orden del ranking, exclusión de reseñas negativas, búsqueda por preferencias |
+| `test_recommender.py`, `test_recommendation_service.py` | Recomendación libre y ordenación del motor inteligente |
+| `test_ia_client.py` | Mock y real simulado: preferencias, expansión, evaluación, JSON inválido, errores de conexión, y el análisis por palabras clave del mock (incluida la negación) |
+| `test_rankings.py` | Carga de `rankings.json` y endpoints de rankings |
+| `test_catalog.py` | Servicio de catálogo, `GET /cafes` (con y sin búsqueda), `GET /cafes/<id>` (ok y 404), normalización de valoraciones y elección del dataset (variable de entorno y fichero `.gz`) |
+
+**CI:** `.github/workflows/ci.yml` se ejecuta en cada push y pull request con GitHub Actions: instala Python 3.13 y las dependencias, pasa un lint ligero con `ruff` (solo errores de sintaxis y nombres sin definir, para que no rompa por estilo), comprueba que `api` y `dashboard` se importan bien, ejecuta pytest con `MODO_IA=mock` y sube el informe `test-results.xml` como artefacto.
+
+Antes de entregarlo ejecuté en local exactamente los mismos pasos del workflow en un entorno limpio con Python 3.13 (instalar, `ruff`, importar `api` y `dashboard`, pytest) y pasan todos.
+
+> Si el proyecto está dentro de una subcarpeta del repositorio, hay que mover `.github/` a la raíz del repo y poner en `PROJECT_DIR` el nombre de la carpeta, porque GitHub solo lee los workflows de la raíz.
+
+---
+
+## 13. Docker
+
+Hay una sola imagen (`Dockerfile`, basada en `python:3.13-slim`) que sirve para los dos servicios; lo único que cambia es el comando. `docker-compose.yml` levanta los dos y conecta el dashboard con la API por la red interna de Docker (`API_URL=http://api:8000`). El dashboard espera a que el *healthcheck* de la API (`/health`) esté en verde.
+
+```bash
+cp .env.example .env              # opcional: MODO_IA=real y NVIDIA_API_KEY
+docker compose up --build
+```
+
+- API: <http://localhost:8000/health>
+- Dashboard: <http://localhost:8501> (la página Estado está en `?pagina=estado`)
+
+Sin compose:
+
+```bash
+docker build -t cofi .
+docker network create cofi-net
+docker run -d --name api --network cofi-net -p 8000:8000 cofi
+docker run -d --name dashboard --network cofi-net -p 8501:8501 -e API_URL=http://api:8000 cofi \
+  streamlit run dashboard.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+```
+
+La API corre con gunicorn, **1 worker y 4 hilos**: con más workers cada uno cargaría su propia copia del dataset y del modelo. Ojo: la base de datos del club vive dentro del contenedor, así que lo que se registre se pierde al borrarlo (se podría montar un volumen y apuntar `COFI_DB_PATH` a él).
+
+---
+
+## 14. Despliegue: lo que intenté en Render
+
+**Resumen honesto: no hay URL pública.** Intenté desplegarlo en Render con el plan gratuito y no aguantaba por memoria, así que lo he dejado empaquetado con Docker y con instrucciones que se pueden comprobar (sección 13). Aun así cuento el proceso, porque lo hice entero y me sirvió para entender cómo funciona.
+
+### Cómo lo monté en Render
+
+1. **Subir el proyecto a GitHub** con los modelos (`models/*.joblib`) y los datos que necesita la app.
+2. En el panel de Render: **New → Web Service** y **conectar el repositorio de GitHub** (hay que autorizar a Render a leer el repo).
+3. Configurar el servicio de la **API**:
+   - **Runtime / Environment:** Python 3 (fijando la versión con la variable `PYTHON_VERSION`).
+   - **Root Directory:** la carpeta del proyecto, si no está en la raíz del repo.
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `gunicorn api:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 180`
+     Mi API es Flask (WSGI), por eso se sirve con gunicorn y no con uvicorn, que es para apps ASGI tipo FastAPI. Lo importante es escuchar en `0.0.0.0` y en el puerto que Render pasa en `$PORT`.
+   - **Health Check Path:** `/health`. Render no da el despliegue por bueno hasta que esa ruta responde 200, y si deja de responder reinicia el servicio.
+   - **Variables de entorno:** `MODO_IA` (`mock` para la demo o `real`), `NVIDIA_API_KEY` (como secreto, nunca en el repo), `NVIDIA_MODEL`.
+   - **Instance type:** Free (512 MB de RAM, 0,1 CPU, y se duerme tras 15 minutos sin tráfico).
+4. Crear un **segundo Web Service** con el mismo repo para el **dashboard**:
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `streamlit run dashboard.py --server.port $PORT --server.address 0.0.0.0 --server.headless true`
+   - **Variable de entorno:** `API_URL` con la URL pública que Render le da a la API (del tipo `https://<nombre-del-servicio>.onrender.com`).
+5. Darle a **Deploy** y seguir la pestaña **Logs** de cada servicio: primero sale el build (instalación de dependencias) y luego el arranque.
+
+Todo esto lo he dejado también en `render.yaml` (Blueprint), que describe los dos servicios con sus comandos, el health check y las variables, para poder recrearlo sin ir campo por campo.
+
+### Qué pasó
+
+El build terminaba bien y el servicio llegaba a arrancar, porque los modelos y el dataset se cargan bajo demanda y `/health` solo comprueba que existen los ficheros. El problema venía con la primera recomendación: en ese momento la API carga el CSV completo (unas 103.000 reseñas), calcula los perfiles con las expresiones regulares y vectoriza todas las reseñas con el TF-IDF. En la pestaña de eventos y en los logs de Render aparecía el aviso de que la instancia se había quedado sin memoria (*"Ran out of memory (used over 512MB)"*), Render reiniciaba el servicio, y desde el navegador lo que veía era un **error 500** (o que la API dejaba de responder mientras se reiniciaba). A eso hay que sumar que pandas, numpy, scikit-learn, Flask y el SDK de OpenAI ya ocupan bastante solo al importarse.
+
+Después lo medí en local con gunicorn y 1 worker (mirando el `VmRSS` del proceso en `/proc/<pid>/status`) para entenderlo mejor:
+
+| Momento | Memoria del worker |
+|---|---:|
+| Recién arrancado (solo imports) | ~210 MB |
+| Tras la primera recomendación (dataset completo + perfiles) | ~495 MB |
+| Tras usar recomendación libre, catálogo, ficha y análisis | ~610 MB |
+| Lo mismo con la muestra de 300 reseñas | ~290 MB |
+
+O sea, en cuanto se usa un poco la web se pasa de los 512 MB del plan Free.
+
+### Qué probé y qué se podría probar
+
+- **Un solo worker** de gunicorn (con más, cada worker duplica el dataset en memoria). Ya lo tenía así y no era suficiente.
+- **Carga bajo demanda** del modelo y del dataset: ya está hecho (la API arranca rápido y ligera), pero el pico llega igual en la primera petición.
+- **No cargar el dataset dos veces:** cuando moví el catálogo a la API (`/cafes`), hice que reutilizara el DataFrame del recomendador en vez de leer el CSV otra vez.
+- **Usar un dataset más pequeño** con `CAFES_DATA_PATH=data/cafeterias_muestra.csv`. Así sí cabría, pero el recomendador pasaría de 760 a 145 cafeterías y los resultados empeoran mucho, y no quería enseñar eso.
+- **Probar el despliegue antes de configurarlo todo:** lo que aprendí es que conviene mirar la memoria en local antes de elegir el plan. Ahora sé que con `docker stats` o con `/proc/<pid>/status` se ve enseguida si un servicio va a caber.
+- Cosas que no llegué a hacer y que serían el siguiente paso: precalcular los perfiles y la matriz TF-IDF y guardarlos en disco (y cargar solo las columnas necesarias del CSV, con tipos más pequeños), quitar dependencias que la API no necesita (Streamlit va en el mismo `requirements.txt` que la API) o separar los requirements de la API y del dashboard.
+- La solución directa era pasar a un plan de pago con más memoria, pero **no quería pagar** por un proyecto de clase.
+
+Por eso lo he dejado **empaquetado con Docker** y con instrucciones que se pueden reproducir (`docker compose up --build` levanta la API y el dashboard conectados), que es la otra vía que permite el requisito 6. Por lo menos lo intenté, y entiendo qué habría que cambiar para que entrase en 512 MB.
+
+---
+
+## 15. Capturas: evidencia de que la web usa la API
+
+Las capturas de `docs/capturas/` están hechas con la API (gunicorn) y el dashboard (Streamlit) encendidos en local, con `API_URL=http://127.0.0.1:8000` y el dataset completo.
+
+**COFI Match (núcleo del proyecto):** modo *Para estudiar*, prioridades "Silencio y tranquilidad" y "Conexión Wi-Fi", y el texto "con enchufes y wifi, tranquila, por Chamberí". La web llama a `POST /recommend` y pinta las cafeterías que devuelve la API.
+
+![Recomendación](docs/capturas/08_recomendacion.png)
+
+**Página Estado (operación):** comprobaciones de `/health`, métricas de `/metrics` y logs recientes de la API. En la tabla de endpoints se ven las peticiones que acababa de hacer la propia web (`POST /recommend`, `POST /analyze`, `GET /cafes`, `GET /cafes/<item_id>`, `GET /rankings`), y en los logs aparecen `recommend_ok`, `analyze_ok`, `catalogo_ok` y `ficha_ok` con su `request_id` y su latencia. Esa es la prueba de que el dashboard consume el backend real y no datos de mentira.
+
+![Estado](docs/capturas/05_estado.png)
+
+**Tu opinión:** sentimiento con el modelo sklearn y aspectos con la IA (aquí en mock).
+
+![Tu opinión](docs/capturas/07_opinion.png)
+
+Resto de páginas: [inicio](docs/capturas/01_inicio.png), [catálogo](docs/capturas/02_catalogo.png), [ficha](docs/capturas/03_ficha.png), [ranking](docs/capturas/04_ranking.png) y [cafeterías](docs/capturas/06_explorar.png).
+
+**Cómo comprobarlo uno mismo:**
+
+1. Arrancar la API y el dashboard (sección 11 o `docker compose up --build`).
+2. Usar la web (una recomendación, analizar una reseña, abrir una ficha).
+3. Ir a **Estado** y pulsar "Actualizar estado": el contador de peticiones sube y las acciones aparecen en los logs.
+4. Apagar la API y recargar: Cafeterías, Ranking, Tu opinión, Club y Estado avisan de que no pueden conectar, y el catálogo y la ficha avisan de que están usando el CSV como plan B.
+
+---
+
+## 16. Guion de la demo (5-7 minutos)
+
+| Tiempo | Qué enseño |
+|---|---|
+| 0:00 - 0:45 | Qué es COFI y el esquema de la arquitectura (sección 3): datos → modelo/IA → API → web |
+| 0:45 - 1:45 | Datos y modelo: 103.082 reseñas, limpieza, TF-IDF + regresión logística (accuracy 0,85, F1-macro 0,69) y por qué falla en neutras |
+| 1:45 - 3:30 | **COFI Match** en la web: modo estudiar + texto libre → recomendaciones con explicación. Abrir la ficha de una de ellas |
+| 3:30 - 4:15 | Ranking y **Tu opinión** (analizar una reseña en directo) |
+| 4:15 - 5:15 | **Estado**: `/health`, métricas y logs; se ven las peticiones que acabo de hacer |
+| 5:15 - 6:15 | Tests y CI (66 tests, workflow de GitHub Actions), Docker y el intento en Render con el problema de memoria |
+| 6:15 - 7:00 | Limitaciones y qué mejoraría |
+
+Si algo falla en directo, las capturas de la sección 15 sirven de respaldo.
+
+---
+
+## 17. Limitaciones y posibles mejoras
+
+- **Clase neutra:** el clasificador apenas acierta una de cada cuatro reseñas neutras (recall 0,25). Se podría probar `class_weight="balanced"`, n-gramas o un modelo de embeddings.
+- **Pesos a ojo:** los pesos del ranking (70/30, 50/35/15, 60/40) no están optimizados. Me faltaría un conjunto de consultas con respuestas esperadas para medir precisión@k.
+- **Perfiles con regex:** detectan expresiones concretas; si alguien escribe "se está muy a gusto trabajando" puede no contarse.
+- **Datos históricos:** las reseñas son antiguas y algunas cafeterías habrán cambiado o cerrado.
+- **Mock de aspectos por reglas:** con `MODO_IA=mock` el análisis de aspectos es por palabras clave, así que no entiende ironía ni frases complejas. Para eso está el modo real.
+- **Ubicaciones:** solo hay 25 cafeterías geocodificadas y pendientes de revisar; todavía no hay mapa.
+- **Métricas en memoria:** `/metrics` se reinicia cada vez que se reinicia la API; en producción usaría Prometheus o similar.
+- **Club COFI:** SQLite vale para la demo, pero no para varios servidores. La ficha tiene además un registro de demostración que no está conectado al club.
+- **Memoria:** ver sección 14; precalcular perfiles y TF-IDF permitiría desplegar en un plan gratuito.
+
+---
+
+## 18. Datos y licencia
+
+Dataset **TripAdvisor Restaurant Reviews** (versión 2.0.0), de Pablo Pérez-Núñez, Eva Blanco, Verónica Bolón-Canedo y Beatriz Remeseiro, publicado en Zenodo: <https://zenodo.org/records/14622324> (DOI: [10.5281/zenodo.14622324](https://doi.org/10.5281/zenodo.14622324)). Licencia Creative Commons Attribution 4.0 International (CC BY 4.0). Lo descargué el 4 de octubre de 2026.
+
+Las ubicaciones proceden de OpenStreetMap/Nominatim y de Geoapify, y la parte de IA generativa usa la API de NVIDIA. El uso de asistentes de IA durante el desarrollo está explicado en [`AI_USAGE.md`](AI_USAGE.md).

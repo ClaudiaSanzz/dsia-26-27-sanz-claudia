@@ -1,257 +1,134 @@
-# Uso de Inteligencia Artificial Generativa en Café Match
+# Uso de IA en COFI
 
-## 1. Herramienta utilizada
+En este proyecto la IA aparece de dos formas distintas y quiero separarlas bien:
 
-Para este proyecto hemos utilizado la **API de NVIDIA**, mediante la librería `openai` y un endpoint compatible con OpenAI.
+1. **IA generativa dentro de la aplicación**: la API de NVIDIA, que forma parte del producto (sección 1).
+2. **Asistentes de IA que usé mientras desarrollaba**: ChatGPT y Claude, como apoyo para programar, depurar y documentar (sección 2).
 
-La integración se ha realizado con el modelo configurado mediante la variable `NVIDIA_MODEL`, utilizando NVIDIA Nemotron.
+---
 
-La IA generativa complementa nuestro modelo de Machine Learning, desarrollado con **LogisticRegression y TF-IDF**.
+## 1. IA generativa integrada en la aplicación (NVIDIA)
 
-Mientras que el modelo de regresión logística clasifica el sentimiento general de las reseñas en positivo, negativo o neutro, NVIDIA permite interpretar las preferencias del usuario, analizar características concretas y generar explicaciones en lenguaje natural.
+### Herramienta
 
-## 2. ¿Para qué utilizamos NVIDIA?
+Uso la **API de NVIDIA** a través de la librería `openai`, porque NVIDIA ofrece un endpoint compatible con OpenAI (`https://integrate.api.nvidia.com/v1`). El modelo se configura con la variable `NVIDIA_MODEL`; por defecto es NVIDIA Nemotron (`nvidia/nemotron-3.5-super-vl-120b-a12b`), con temperatura 0,1 para que las respuestas sean estables.
 
-Hemos implementado tres funcionalidades principales.
+Todo está en `starter/ia_client.py`, en la clase `AIClient`.
 
-### 2.1. Análisis de reseñas
+### Para qué la uso
 
-NVIDIA analiza el texto de las reseñas e identifica opiniones relacionadas con siete características:
+La IA generativa complementa al modelo de scikit-learn (TF-IDF + regresión logística), no lo sustituye. El modelo clasifica el sentimiento de las reseñas y el buscador TF-IDF encuentra las reseñas relevantes; NVIDIA se encarga de lo que necesita entender lenguaje:
 
-- Ruido.
-- Ambiente.
-- Bebidas.
-- Comida.
-- Precio.
-- Comodidad.
-- Atención.
-
-Para cada característica devuelve una de las siguientes etiquetas:
-
-`positivo`, `negativo`, `neutro` o `no_mencionado`.
-
-La respuesta se solicita en formato JSON y se valida antes de utilizarla.
-
-### 2.2. Interpretación de preferencias
-
-En el modo libre de Café Match, el usuario puede describir con sus propias palabras qué tipo de cafetería está buscando.
-
-Por ejemplo:
-
-> Quiero una cafetería tranquila para estudiar con mi portátil, que tenga wifi y buen matcha.
-
-NVIDIA identifica las preferencias expresadas y las devuelve en formato JSON.
-
-En este ejemplo:
-
-```json
-{
-  "quiet": true,
-  "work": true,
-  "wifi": true,
-  "matcha": true,
-  "brunch": false
-}
-```
-
-Estas preferencias se utilizan para ampliar la consulta realizada por `ReviewSearch`.
-
-También conservamos el texto original del usuario, por lo que la búsqueda no depende únicamente de las cinco preferencias definidas.
-
-### 2.3. Explicación de recomendaciones
-
-NVIDIA genera explicaciones breves de las cafeterías recomendadas.
-
-Para ello recibe:
-
-- La petición original del usuario.
-- El nombre de la cafetería.
-- Una reseña real recuperada por nuestro sistema de búsqueda.
-
-El prompt indica que debe utilizar únicamente la información de la reseña, evitar inventar características y señalar cuando no dispone de información suficiente.
-
-Por ejemplo, durante una prueba real NVIDIA explicó que Federal Cafe podía encajar porque una reseña mencionaba un ambiente adecuado para estudiar o trabajar con el ordenador.
-
-También indicó que esa reseña no permitía confirmar si el establecimiento era tranquilo.
-
-De esta forma, queremos que las recomendaciones sean más transparentes y estén respaldadas por evidencias.
-
-## 3. Integración con el proyecto
-
-La conexión con NVIDIA se encuentra en:
-
-`starter/ia_client.py`
-
-Hemos creado la clase `AIClient`, que contiene los siguientes métodos:
-
-| Método | Función |
+| Método | Qué hace |
 |---|---|
-| `ask_nvidia()` | Realiza las peticiones a NVIDIA. |
-| `analyze_review()` | Analiza características de una reseña. |
-| `interpret_preferences()` | Identifica preferencias del usuario. |
-| `explain_recommendation()` | Genera explicaciones basadas en reseñas reales. |
+| `ask_nvidia()` | Hace la petición, limpia el Markdown, convierte a JSON y reintenta hasta 3 veces si la respuesta se corta o no es válida |
+| `analyze_review()` | Etiqueta 7 aspectos de una reseña (ruido, ambiente, bebidas, comida, precio, comodidad, atención) como `positivo`, `negativo`, `neutro` o `no_mencionado` |
+| `interpret_preferences()` | Convierte una petición libre en 5 preferencias (tranquilidad, trabajar, wifi, matcha, brunch) para ampliar la búsqueda |
+| `extract_preferences()` | Separa una petición en preferencias abiertas, sin categorías fijas (por ejemplo "ambiente estilo Harry Potter") |
+| `expand_preferences()` | Genera de 4 a 6 términos de búsqueda en español e inglés por preferencia |
+| `evaluate_candidates()` | Lee las reseñas de cada cafetería candidata y dice si cada preferencia está confirmada, parcial, mixta, desconocida o contradicha |
+| `generate_recommendation_texts()` | Redacta una explicación natural de cada recomendación a partir de esa evaluación |
+| `explain_recommendation()` | Explica una recomendación a partir de una reseña real |
 
-La clase dispone de dos modos de funcionamiento:
+En los prompts pido que use solo la información de las reseñas, que no invente características y que diga cuándo no hay información suficiente. Por ejemplo, en una prueba real explicó que Federal Cafe podía encajar porque una reseña hablaba de estudiar o trabajar con el ordenador, pero dejó claro que esa reseña no permitía confirmar si era un sitio tranquilo.
 
-**Modo mock**
+**Lo que no hace la IA:** no inventa cafeterías ni decide las puntuaciones. Los candidatos salen siempre de la búsqueda en reseñas reales y la puntuación final la calcula mi código (los pesos están explicados en el README, sección 6).
 
-Simula las respuestas sin realizar llamadas a NVIDIA.
+También uso NVIDIA de forma offline para generar `data/rankings.json` con `generar_rankings.py`, de modo que la página de rankings no llama a la IA en cada visita.
 
-Se utiliza para desarrollo, pruebas automáticas y ejecución del pipeline sin depender de una API externa.
+### Modo mock y modo real
 
-**Modo real**
+| `MODO_IA` | Comportamiento |
+|---|---|
+| `mock` | Respuestas simuladas, sin red ni clave. Es el modo por defecto y el que usan los tests, el CI y Docker. El análisis de aspectos en mock usa reglas por palabras clave (explicado en el README, sección 7), así que la demo enseña algo con sentido aunque no haya clave |
+| `real` | Llamadas reales a NVIDIA con `NVIDIA_API_KEY` |
 
-Realiza llamadas a NVIDIA utilizando la clave configurada en `NVIDIA_API_KEY`.
+Los dos modos tienen exactamente la misma interfaz (mismos métodos y mismo formato de salida), así que pasar de uno a otro es cambiar una variable de entorno.
 
-Se utiliza para interpretar las preferencias y generar explicaciones mediante inteligencia artificial generativa.
+### Pruebas que hice con la IA integrada
 
-### Integración con Machine Learning
+**En mock:**
 
-En `starter/pipeline.py`, la clase `CafePipeline` combina:
+- Pipeline completo con una reseña de cada una de las 760 cafeterías (`outputs/resultados_pipeline_mock.csv`).
+- Con la muestra de 300 reseñas, el pipeline procesó 145 cafeterías y el recomendador devolvió tres recomendaciones.
+- Instalación limpia desde GitHub en un entorno nuevo: el recomendador funcionó solo con los ficheros del repositorio y pasaron los tests (24 en el Proyecto II; ahora son 66).
 
-1. Carga y validación de datos con `CafeLoader` y `CafeValidator`.
-2. Predicción de sentimientos mediante `SentimentPredictor`.
-3. Análisis de características mediante `AIClient`.
-4. Guardado de los resultados en CSV.
+**En real:**
 
-Por otra parte, `CafeRecommender` combina `AIClient` y `ReviewSearch` para generar recomendaciones personalizadas a partir de las reseñas.
+- Interpretación de preferencias: detectó bien tranquilidad, trabajar, wifi y matcha en una petición en lenguaje natural.
+- Pipeline con cinco reseñas de cinco cafeterías: las cinco peticiones devolvieron HTTP 200 y los resultados se guardaron en `outputs/resultados_pipeline_real.csv`. Después generé `outputs/resumen_opiniones.csv` con `starter.review_summary`.
+- Explicaciones basadas en reseñas reales (el ejemplo de Federal Cafe de arriba).
+- Recomendador libre e inteligente con NVIDIA, y generación de los 10 rankings de `rankings.json`.
 
-La selección y puntuación de cafeterías se calcula mediante nuestro código. NVIDIA se utiliza para interpretar las preferencias y explicar los resultados, no para inventar cafeterías ni asignar valoraciones.
+**Tests automáticos:** ninguno llama a NVIDIA. Los de `AIClient` simulan las respuestas con `monkeypatch` (incluidos JSON inválidos y errores de conexión) y los de la API usan `MODO_IA=mock`.
 
-## 4. Pruebas realizadas
+### Seguridad
 
-Para comprobar la integración hemos realizado pruebas tanto en modo `mock` como en modo `real`.
+- La clave está en la variable de entorno `NVIDIA_API_KEY`, en un `.env` local que está en `.gitignore`.
+- `.env.example` enseña todas las variables sin ningún valor privado.
+- En Docker y Render la clave se pasa como variable de entorno del servicio (en Render, como secreto).
 
-### Modo mock
+### Limitaciones
 
-Hemos ejecutado el pipeline completo en modo simulado, procesando una reseña de cada una de las 760 cafeterías disponibles.
+- La IA puede interpretar mal reseñas ambiguas o ver características que no están claras.
+- Las reseñas no siempre hablan de lo que pide el usuario (puede decir que es buen sitio para estudiar pero no si hay enchufes). Por eso existe el estado `unknown` y la cobertura de evidencia.
+- Aunque el prompt pide no inventar, las explicaciones son orientativas, no una garantía.
+- Analizar las 103.082 reseñas con NVIDIA serían demasiadas peticiones. Por eso el procesamiento masivo lo hacen el modelo de sklearn y el TF-IDF en local, y NVIDIA se reserva para tareas concretas.
+- Las opiniones son históricas y algunas cafeterías habrán cambiado.
 
-Los resultados se guardaron correctamente en:
+---
 
-`outputs/resultados_pipeline_mock.csv`
+## 2. Asistentes de IA usados durante el desarrollo
 
-También hemos comprobado que el recomendador personalizado devuelve cafeterías con una explicación simulada.
+### Herramientas
 
+- **ChatGPT (OpenAI)**, durante el Proyecto II y el desarrollo de COFI.
+- **Claude (Anthropic)**, sobre todo en la fase final del Proyecto III.
 
-También hemos comprobado la reproducibilidad del proyecto utilizando una muestra de 300 reseñas.
+### Para qué los usé
 
-Con esta muestra, el pipeline procesó correctamente 145 cafeterías y el recomendador generó tres recomendaciones personalizadas.
+- **Dudas y conceptos:** explicaciones de Machine Learning (TF-IDF, métricas como el F1-macro, desequilibrio de clases), de Flask (blueprints, códigos de error) y de Streamlit (estado de sesión, parámetros de la URL).
+- **Estructura del proyecto:** ideas para organizar el código en módulos (`starter/`, `app/routers/`, `web/`) y separar la lógica del modelo de la interfaz.
+- **Implementación y revisión de código Python**, y **depuración** de errores (por ejemplo imports rotos y rutas al `.env` que dependían de dónde estuviera la carpeta).
+- **Dashboard y CSS:** estructura de las páginas de Streamlit y ayuda con los estilos de `static/`.
+- **Tests:** ideas de casos con pytest y cómo simular la API de NVIDIA con `monkeypatch`.
+- **CI, Docker y despliegue:** el workflow de GitHub Actions (`.github/workflows/ci.yml`), el `Dockerfile`, el `docker-compose.yml`, el `render.yaml` y entender por qué Render se quedaba sin memoria.
+- **Monitorización:** el endpoint `/metrics` y la página de Estado con métricas y logs recientes.
+- **Últimos cambios antes de entregar:** mover el catálogo y las fichas a la API (`/cafes`), juntar en `starter/rutas.py` la elección del dataset para poder subirlo comprimido, el análisis por palabras clave del modo mock, sacar las capturas de `docs/capturas/` con un navegador automático y medir la memoria de la API. También me ayudó a darme cuenta de que `cofi.db` tenía mi correo y el hash de mi contraseña, y la dejé con un usuario de demo.
+- **Documentación:** apoyo en la redacción y revisión del README y de este fichero.
+- **Revisión final:** repasar el proyecto contra el guion del profesor para ver qué faltaba (por ejemplo no tenía CI ni empaquetado con Docker).
 
-Además, se realizó una instalación limpia desde GitHub, instalando las dependencias en un nuevo entorno virtual.
+Además, la imagen de portada de las fichas de cafetería es una ilustración generada con IA, no una foto real del local (lo indico en `web/cafeterias/ficha.py`).
 
-El recomendador funcionó utilizando únicamente los archivos incluidos en el repositorio y los 24 tests se ejecutaron correctamente.
+### Qué hice yo
 
+- Elegir el problema, el dataset y el enfoque (recomendar a partir de reseñas reales y no solo de la nota media).
+- La limpieza de datos del Proyecto I y la selección de cafeterías.
+- El diseño del recomendador: los modos, las expresiones regulares de los perfiles, las fórmulas de puntuación y sus pesos, el filtro de reseñas positivas y el motor inteligente con estados de evidencia.
+- Los prompts de NVIDIA y el formato JSON de cada respuesta.
+- El diseño de la web: páginas, textos, estilo visual y los extras (rankings, Club COFI con puntos y niveles, blog, COFI Match).
+- Las pruebas en modo real con NVIDIA y las decisiones sobre qué dejar fuera.
 
-### Modo real
+### Cómo verifiqué lo que me daba la IA
 
-Hemos realizado llamadas reales a NVIDIA para comprobar:
+No di nada por bueno sin probarlo:
 
-- La interpretación de preferencias a partir de una petición en lenguaje natural.
-- El análisis de características de reseñas en la versión anterior del pipeline.
-- La generación de explicaciones basadas en reseñas reales.
-- La integración del recomendador personalizado con NVIDIA.
+- **Ejecutando el código** cada vez: entrenamiento (`python -m starter.train`, comprobando que las métricas salían iguales), pipeline, recomendador por terminal, API con `curl` y la web contra la API encendida.
+- **Pasando los tests** con `python -m pytest` después de cada cambio (último resultado: 66 passed) y desde un clon limpio del repositorio. Cuando cambié el mock, un test antiguo del pipeline dejó de pasar porque esperaba `no_mencionado` en todo; lo revisé y actualicé el test a lo que tiene que salir ahora, en vez de tocar el código para que pasara.
+- **Comparando resultados con los datos:** mirando que las cafeterías recomendadas tuvieran de verdad reseñas que hablaran de lo pedido, y que las explicaciones de NVIDIA se correspondieran con la reseña usada.
+- **Revisando y adaptando** las propuestas a mi código y a mi estilo. Cuando algo no lo entendía, lo preguntaba hasta entenderlo o no lo usaba.
+- Con los ficheros de CI y Docker comprobé que la sintaxis fuera válida (`docker compose config`) y ejecuté en local los mismos pasos que hace el workflow (ruff, importar `api` y `dashboard`, pytest con `MODO_IA=mock`).
+- **Mirando el resultado en la web**, no solo en la terminal: por ejemplo, la primera versión de la ficha por la API sacaba de ejemplo reseñas en italiano, y la cambié para que salgan primero las que están en español. Y al pasar el catálogo a la API vi que se estaba cargando el dataset dos veces; lo arreglé para que reutilice el del recomendador.
+- **Comprobando la memoria** del proceso de la API (`/proc/<pid>/status`) para entender el problema de Render con números en vez de suponerlo.
 
-En una de las pruebas, NVIDIA identificó correctamente las preferencias de tranquilidad, trabajo, wifi y matcha.
-
-En otra, generó una explicación de Federal Cafe a partir de una reseña real, distinguiendo entre las características mencionadas y la información no confirmada.
-
-También hemos comprobado el funcionamiento de la versión actual de `CafePipeline` en modo `real`, utilizando la API de NVIDIA.
-
-Se procesaron cinco reseñas correspondientes a cinco cafeterías, y las cinco peticiones devolvieron una respuesta HTTP 200. Los resultados se guardaron correctamente en `outputs/resultados_pipeline_real.csv`.
-
-Posteriormente, ejecutamos `starter.review_summary` para generar `outputs/resumen_opiniones.csv`, que resume las características analizadas por cafetería.
-
-Además, hemos probado el recomendador personalizado con NVIDIA real, comprobando que interpreta las preferencias del usuario y genera explicaciones basadas en reseñas recuperadas.
-
-### Tests automáticos
-
-Hemos utilizado `pytest` para comprobar los distintos módulos del proyecto.
-
-Los tests de `AIClient` utilizan respuestas simuladas mediante `monkeypatch`, evitando llamadas reales a NVIDIA.
-
-El último resultado obtenido al ejecutar toda la batería de pruebas fue:
-
-```text
-24 passed
-```
-
-## 5. Limitaciones
-
-El uso de IA generativa presenta algunas limitaciones.
-
-**Interpretación de las reseñas:** NVIDIA puede interpretar incorrectamente opiniones ambiguas o identificar características que no están claramente expresadas.
-
-**Información incompleta:** las reseñas no siempre contienen información sobre todas las preferencias del usuario. Por ejemplo, una reseña puede mencionar que una cafetería es adecuada para estudiar, pero no indicar si dispone de wifi o enchufes.
-
-**Posibles respuestas incorrectas:** aunque los prompts indican que no debe inventar información, las explicaciones generadas deben considerarse orientativas y no una garantía absoluta.
-
-**Coste y número de llamadas:** analizar individualmente las 103.082 reseñas mediante NVIDIA supondría muchas peticiones. Por ello, utilizamos el modelo de Machine Learning y la búsqueda TF-IDF para procesar los datos localmente, y reservamos NVIDIA para tareas concretas.
-
-**Datos históricos:** las opiniones proceden de reseñas anteriores, por lo que algunas características de los establecimientos pueden haber cambiado.
-
-**Preferencias iniciales:** actualmente la interpretación estructurada contempla cinco preferencias. Se mantiene también la petición original para recuperar reseñas relacionadas con otras necesidades.
-
-## 6. Seguridad y configuración
-
-La clave privada de NVIDIA se obtiene mediante una variable de entorno:
-
-`NVIDIA_API_KEY`
-
-Se utiliza un archivo `.env` local para guardar la configuración.
-
-El archivo `.env` está excluido del repositorio mediante `.gitignore`.
-
-Se proporciona `.env.example` para mostrar las variables necesarias sin incluir credenciales privadas.
-
-El modo de funcionamiento se configura mediante:
-
-`MODO_IA=mock`
-
-o
-
-`MODO_IA=real`
-
-En los tests automáticos se utilizan respuestas simuladas, evitando exponer credenciales o depender de llamadas externas.
-
-
-## 7. Uso de herramientas de IA durante el desarrollo
-
-Durante el desarrollo de Café Match también hemos utilizado
-ChatGPT (OpenAI) como herramienta de apoyo.
-
-### ¿Para qué hemos utilizado ChatGPT?
-
-- Ayuda en la organización y estructura modular del proyecto.
-- Apoyo en la implementación y revisión de código Python.
-- Identificación y corrección de errores.
-- Ayuda en la creación y revisión de tests con pytest.
-- Explicación de conceptos de Machine Learning.
-- Apoyo en la redacción del README y la documentación.
-
-### Supervisión y validación
-
-Las propuestas generadas por ChatGPT se han revisado,
-adaptado y comprobado mediante la ejecución del código.
-
-En particular, hemos realizado pruebas del entrenamiento,
-la inferencia, el recomendador y la integración con NVIDIA.
-
-También hemos ejecutado los 24 tests automáticos y comprobado
-el funcionamiento del proyecto desde un clon limpio de GitHub.
-
-ChatGPT se ha utilizado como herramienta de apoyo durante el
-desarrollo, mientras que NVIDIA es el servicio de IA generativa
-integrado en la aplicación.
-
-Las decisiones sobre el problema, los datos, el diseño del sistema
-y la selección de las soluciones se han realizado dentro del
-desarrollo del proyecto.
-
-
-## 8. Conclusión
-
-La integración de NVIDIA permite incorporar inteligencia artificial generativa a Café Match sin sustituir nuestro modelo de Machine Learning.
-
-Hemos combinado clasificación de sentimientos, recuperación de reseñas y generación de explicaciones para ofrecer recomendaciones más personalizadas y comprensibles.
-
-El objetivo es que el usuario no reciba únicamente un ranking de cafeterías, sino también información que le ayude a entender por qué podrían encajar con lo que está buscando y qué características todavía no se pueden confirmar.
+---
+
+## 3. Referencias
+
+- Pérez-Núñez, P., Blanco, E., Bolón-Canedo, V. y Remeseiro, B. *TripAdvisor Restaurant Reviews* (v2.0.0). Zenodo. <https://doi.org/10.5281/zenodo.14622324>. Licencia CC BY 4.0.
+- NVIDIA API (endpoint compatible con OpenAI), modelo NVIDIA Nemotron: <https://build.nvidia.com>
+- OpenAI Python SDK (`openai`), usado como cliente de NVIDIA: <https://github.com/openai/openai-python>
+- OpenAI. *ChatGPT*, asistente usado durante el desarrollo: <https://chatgpt.com>
+- Anthropic. *Claude*, asistente usado durante el desarrollo: <https://claude.ai>
+- Geoapify Geocoding API: <https://www.geoapify.com> y Nominatim (OpenStreetMap): <https://nominatim.org>
+- Documentación de scikit-learn, Flask, Streamlit, pandas, pytest, GitHub Actions, Docker y Render consultada durante el desarrollo.
