@@ -1,21 +1,39 @@
-
-# Entorno y archivos temporales
+# Entornos virtuales
 .venv/
+venv/
+env/
+
+# Cachés y ficheros temporales de Python
 __pycache__/
+*.py[cod]
 .pytest_cache/
+.ruff_cache/
+test-results.xml
+
+# Variables de entorno con claves privadas
 .env
 
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Datos: solo subimos los que usa la aplicación.
+# El dataset completo va comprimido (cafeterias_limpias.csv.gz, ~21 MB)
+# porque el CSV sin comprimir pesa ~70 MB y GitHub avisa a partir de 50 MB.
 data/*.csv
 !data/cafeterias_muestra.csv
-!data/cafeterias_limpias.csv
 !data/cafeterias_ubicaciones.csv
+data/*.tmp
 
-# Modelos entrenados
+# Modelos entrenados: solo los que usa la aplicación
 models/*.joblib
+!models/model.joblib
+!models/vectorizer.joblib
 
 # Resultados generados
 outputs/*.csv
 
-# Permitimos subir solo los modelos utilizados
-!models/model.joblib
-!models/vectorizer.joblib
+# Entregables empaquetados
+*.zip

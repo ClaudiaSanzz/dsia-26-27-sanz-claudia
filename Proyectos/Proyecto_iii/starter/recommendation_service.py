@@ -3,7 +3,6 @@
 
 import os
 import re
-from pathlib import Path
 
 import pandas as pd
 
@@ -12,6 +11,7 @@ from starter.loader import CafeLoader
 from starter.profiles import CafeProfiles
 from starter.recommender import CafeRecommender
 from starter.review_search import ReviewSearch
+from starter.rutas import ruta_dataset
 
 
 class RecommendationService:
@@ -30,13 +30,7 @@ class RecommendationService:
         if self.profiles is not None:
             return
 
-        path = Path(os.getenv(
-            "CAFES_DATA_PATH",
-            "data/cafeterias_limpias.csv"
-        ))
-
-        if not path.exists():
-            path = Path("data/cafeterias_muestra.csv")
+        path = ruta_dataset()
 
         self.reviews = CafeLoader().load_csv(path)
         self.profiles = CafeProfiles().create_profiles(

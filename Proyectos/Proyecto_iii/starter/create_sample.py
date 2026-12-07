@@ -2,11 +2,14 @@ import pandas as pd
 
 from starter.loader import CafeLoader
 from starter.profiles import CafeProfiles
+from starter.rutas import ruta_dataset
 
 
 def main():
     # Cargamos las reseñas completas
-    reviews = CafeLoader().load_csv("data/cafeterias_limpias.csv")
+    reviews = CafeLoader().load_csv(
+        ruta_dataset(usar_variable=False, permitir_muestra=False)
+    )
 
     # Identificamos las características de cada reseña
     features = CafeProfiles().add_features(reviews)

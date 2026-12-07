@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 import requests
+from starter.rutas import ruta_dataset
 
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -37,10 +38,7 @@ def normalizar(texto):
 def cargar_cafeterias():
     """Carga una única fila por cafetería."""
 
-    ruta = ENTRADA
-
-    if not ruta.exists():
-        ruta = RAIZ / "data" / "cafeterias_muestra.csv"
+    ruta = ruta_dataset(usar_variable=False)
 
     df = pd.read_csv(
         ruta,

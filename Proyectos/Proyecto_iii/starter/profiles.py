@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import pandas as pd
+from starter.rutas import ruta_dataset
 
 
 class CafeProfiles:
@@ -178,10 +178,7 @@ def main():
 
     # Cargamos y validamos las reseñas
     # Utilizamos el dataset completo si existe; si no, la muestra
-    ruta = "data/cafeterias_limpias.csv"
-
-    if not Path(ruta).exists():
-        ruta = "data/cafeterias_muestra.csv"
+    ruta = ruta_dataset(usar_variable=False)
 
     reviews = CafeLoader().load_csv(ruta)
     reviews = CafeValidator().validate_columns(reviews)

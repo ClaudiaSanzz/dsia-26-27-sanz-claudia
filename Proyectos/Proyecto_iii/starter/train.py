@@ -16,6 +16,7 @@ from sklearn.metrics import (
 from starter.loader import CafeLoader
 from starter.validator import CafeValidator
 from starter.data_preparation import DataPreparation
+from starter.rutas import ruta_dataset
 
 
 class SentimentTrainer:
@@ -87,7 +88,9 @@ def main():
     loader = CafeLoader()
     validator = CafeValidator()
 
-    reviews = loader.load_csv("data/cafeterias_limpias.csv")
+    reviews = loader.load_csv(
+        ruta_dataset(usar_variable=False, permitir_muestra=False)
+    )
     reviews = validator.validate_columns(reviews)
     reviews = validator.remove_empty_reviews(reviews)
 

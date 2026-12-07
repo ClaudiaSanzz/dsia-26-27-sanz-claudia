@@ -1,6 +1,5 @@
 import logging
 import os
-from pathlib import Path
 
 import pandas as pd
 from dotenv import load_dotenv
@@ -9,6 +8,7 @@ from starter.loader import CafeLoader
 from starter.validator import CafeValidator
 from starter.predict import SentimentPredictor
 from starter.ia_client import AIClient
+from starter.rutas import ruta_dataset
 
 
 load_dotenv()
@@ -31,10 +31,7 @@ class CafePipeline:
 
     def load_reviews(self):
         # Utilizamos el dataset completo si existe; si no, la muestra
-        ruta = "data/cafeterias_limpias.csv"
-
-        if not Path(ruta).exists():
-            ruta = "data/cafeterias_muestra.csv"
+        ruta = ruta_dataset(usar_variable=False)
 
         logging.info("Dataset utilizado: %s", ruta)
 

@@ -4,6 +4,7 @@
 from pathlib import Path
 
 from flask import Blueprint, jsonify
+from starter.rutas import hay_dataset_completo, MUESTRA
 
 
 def create_health_blueprint(api):
@@ -16,8 +17,8 @@ def create_health_blueprint(api):
         checks = {
             "api": True,
             "data": (
-                Path("data/cafeterias_limpias.csv").exists()
-                or Path("data/cafeterias_muestra.csv").exists()
+                hay_dataset_completo()
+                or MUESTRA.exists()
             ),
             "model": Path("models/model.joblib").exists(),
             "vectorizer": Path("models/vectorizer.joblib").exists()

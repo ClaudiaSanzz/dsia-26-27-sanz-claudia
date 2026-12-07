@@ -1,6 +1,5 @@
 
 import os
-from pathlib import Path
 
 import pandas as pd
 
@@ -8,6 +7,7 @@ from starter.ia_client import AIClient
 from starter.loader import CafeLoader
 from starter.profiles import CafeProfiles
 from starter.review_search import ReviewSearch
+from starter.rutas import ruta_dataset
 
 
 class CafeRecommender:
@@ -222,10 +222,7 @@ class CafeRecommender:
 
 def main():
     # Utilizamos el dataset completo si existe; si no, la muestra
-    ruta = "data/cafeterias_limpias.csv"
-
-    if not Path(ruta).exists():
-        ruta = "data/cafeterias_muestra.csv"
+    ruta = ruta_dataset(usar_variable=False)
 
     print(f"\nDataset utilizado: {ruta}")
 
