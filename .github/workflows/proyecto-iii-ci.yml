@@ -4,11 +4,17 @@
 # RAÍZ del repositorio. Si Proyecto_iii está dentro de una subcarpeta del
 # repo, mueve esta carpeta .github a la raíz y cambia PROJECT_DIR por la
 # ruta de la subcarpeta (por ejemplo "Proyecto_iii").
-name: CI
+name: CI Proyecto III
 
 on:
   push:
+    paths:
+      - "Proyectos/Proyecto_iii/**"
+      - ".github/workflows/proyecto-iii-ci.yml"
   pull_request:
+    paths:
+      - "Proyectos/Proyecto_iii/**"
+      - ".github/workflows/proyecto-iii-ci.yml"
   workflow_dispatch:
 
 env:
