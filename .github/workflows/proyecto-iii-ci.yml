@@ -1,0 +1,61 @@
+# CI de COFI: instala dependencias, pasa un lint ligero y ejecuta pytest.
+#
+# OJO: GitHub solo lee los workflows que están en .github/workflows/ en la
+# RAÍZ del repositorio. Si Proyecto_iii está dentro de una subcarpeta del
+# repo, mueve esta carpeta .github a la raíz y cambia PROJECT_DIR por la
+# ruta de la subcarpeta (por ejemplo "Proyecto_iii").
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  PROJECT_DIR: "Proyectos/Proyecto_iii"
+  # Los tests nunca llaman a NVIDIA: usamos siempre el modo mock
+  MODO_IA: mock
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_DIR }}
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: ${{ env.PROJECT_DIR }}/requirements.txt
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff
+
+      - name: Lint ligero (errores de sintaxis y nombres no definidos)
+        run: ruff check --select E9,F63,F7,F82 --output-format=github .
+
+      - name: Comprobar que la API y el dashboard importan
+        run: |
+          python -c "import api; print('API OK:', sorted(r.rule for r in api.app.url_map.iter_rules()))"
+          python -c "import dashboard; print('Dashboard OK')"
+
+      - name: Ejecutar tests
+        run: python -m pytest -v -p no:cacheprovider --junitxml=test-results.xml
+
+      - name: Guardar el informe de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: ${{ env.PROJECT_DIR }}/test-results.xml
