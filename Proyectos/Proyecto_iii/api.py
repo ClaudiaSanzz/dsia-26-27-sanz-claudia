@@ -8,11 +8,19 @@ from flask import Flask
 
 from starter.analysis_service import AnalysisService
 from starter.recommendation_service import RecommendationService
+from starter.ranking_routes import ranking_blueprint
 
 from app.routers.health import create_health_blueprint
 from app.routers.analyze import create_analyze_blueprint
 from app.routers.recommend import create_recommend_blueprint
-
+from app.routers.cafes import create_cafes_blueprint
+from starter.catalog_service import CatalogService
+from app.routers.metrics import (
+    RequestMetrics,
+    create_metrics_blueprint,
+    install_log_handler
+)
+from starter.community_routes import community_blueprint
 
 logging.basicConfig(level=logging.INFO)
 
@@ -26,6 +34,11 @@ class CafeMatchAPI:
         # Servicios de la aplicación
         self.service = service
         self.recommendation_service = None
+        self.catalog_service = None
+
+        # Métricas y logs recientes para la página de Estado
+        self.metrics = RequestMetrics()
+        self.log_handler = install_log_handler()
 
         self.register_routes()
 
@@ -45,8 +58,24 @@ class CafeMatchAPI:
 
         return self.recommendation_service
 
+    def get_catalog_service(self):
+        """Catálogo que reutiliza las reseñas ya cargadas por el recomendador."""
+
+        if self.catalog_service is None:
+
+            def reviews_del_recomendador():
+                servicio = self.get_recommendation_service()
+                servicio.load_data()
+                return servicio.reviews
+
+            self.catalog_service = CatalogService(
+                cargar_reviews=reviews_del_recomendador
+            )
+
+        return self.catalog_service
+
     def register_routes(self):
-        """Registra los tres routers de Flask."""
+        """Registra los routers de Flask."""
 
         self.app.register_blueprint(
             create_health_blueprint(self)
@@ -58,6 +87,16 @@ class CafeMatchAPI:
 
         self.app.register_blueprint(
             create_recommend_blueprint(self)
+        )
+
+        self.app.register_blueprint(
+            create_cafes_blueprint(self.get_catalog_service)
+        )
+
+        self.app.register_blueprint(
+            create_metrics_blueprint(
+                self, self.metrics, self.log_handler
+            )
         )
 
     # Métodos compatibles con el código anterior
@@ -74,7 +113,8 @@ class CafeMatchAPI:
 # Aplicación Flask
 cafe_api = CafeMatchAPI()
 app = cafe_api.app
-
+app.register_blueprint(ranking_blueprint)
+app.register_blueprint(community_blueprint)
 
 def main():
     app.run(
