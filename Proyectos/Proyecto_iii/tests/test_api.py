@@ -188,3 +188,38 @@ def test_recommend_dependency_error(client):
     assert response.status_code == 503
     assert "request_id" in response.get_json()
 
+
+
+def test_metrics(client):
+    http, api = client
+
+    # Generamos algo de tráfico antes de pedir las métricas
+    http.get("/health")
+    http.post("/analyze", json={"text": ""})
+
+    response = http.get("/metrics")
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["ai_mode"] == "mock"
+    assert data["requests"]["total_requests"] >= 2
+    assert "GET /health" in data["requests"]["endpoints"]
+    assert data["requests"]["status_codes"].get("400", 0) >= 1
+    assert data["model"]["model_file"]["exists"] is True
+    assert isinstance(data["logs"], list)
+
+
+def test_metrics_recent_logs(client):
+    http, api = client
+
+    # Un texto vacío genera un warning que debe verse en los logs
+    http.post("/analyze", json={"text": "   "})
+
+    data = http.get("/metrics").get_json()
+
+    assert any(
+        "invalid_input" in log["message"]
+        for log in data["logs"]
+    )

@@ -21,7 +21,8 @@ def mostrar_menu():
         ("Ranking", "ranking"),
         ("Blog", "blog"),
         ("Tu opinión", "opinion"),
-        ("Estado", "estado")
+        ("Club COFI", "comunidad"),
+        ("Estado", "estado"),
     ]
 
     enlaces = ""
