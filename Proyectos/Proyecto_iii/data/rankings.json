@@ -1,0 +1,2024 @@
+{
+    "generated_at": "2026-11-29T19:08:28.508608+00:00",
+    "provider": "real",
+    "rankings": {
+        "estudiar": {
+            "id": "estudiar",
+            "titulo": "Mejores para estudiar",
+            "icono": "📚",
+            "descripcion": "Tu rincón perfecto para concentrarte.",
+            "preferences": [
+                "ambiente tranquilo",
+                "adecuado para estudiar",
+                "adecuado para trabajar",
+                "mesas cómodas",
+                "disponibilidad de wifi",
+                "disponibilidad de enchufes"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "17340009",
+                    "name": "Zenith Brunch & Cocktails - Valverde",
+                    "valoracion_media": 4.82,
+                    "num_resenas": 3416,
+                    "compatibility": 66.7,
+                    "compatibilidad": 0.667,
+                    "score_match": 0.667,
+                    "final_score": 0.667,
+                    "evidence_coverage": 83.3,
+                    "evaluation": {
+                        "ambiente tranquilo": "confirmed",
+                        "adecuado para estudiar": "confirmed",
+                        "adecuado para trabajar": "confirmed",
+                        "mesas cómodas": "confirmed",
+                        "disponibilidad de wifi": "contradicted",
+                        "disponibilidad de enchufes": "unknown"
+                    },
+                    "explanation": "Zenith Brunch & Cocktails - Valverde parece un buen sitio para estudiar o trabajar, ya que su ambiente es tranquilo y las mesas son cómodas. No obstante, hay opiniones encontradas sobre el wifi y no tenemos información clara sobre los enchufes.",
+                    "position": 1
+                },
+                {
+                    "itemId": "4756767",
+                    "name": "La Bicicleta Cafe",
+                    "valoracion_media": 3.64,
+                    "num_resenas": 1033,
+                    "compatibility": 62.5,
+                    "compatibilidad": 0.625,
+                    "score_match": 0.625,
+                    "final_score": 0.625,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "ambiente tranquilo": "confirmed",
+                        "adecuado para estudiar": "confirmed",
+                        "adecuado para trabajar": "mixed",
+                        "mesas cómodas": "mixed",
+                        "disponibilidad de wifi": "mixed",
+                        "disponibilidad de enchufes": "confirmed"
+                    },
+                    "explanation": "En La Bicicleta Cafe encontrarás un ambiente tranquilo y enchufes disponibles, aunque las reseñas son variadas respecto a la comodidad de las mesas, el wifi y lo adecuado que es para trabajar durante mucho tiempo.",
+                    "position": 2
+                },
+                {
+                    "itemId": "2361758",
+                    "name": "Cafe de la Luz",
+                    "valoracion_media": 4.23,
+                    "num_resenas": 682,
+                    "compatibility": 62.5,
+                    "compatibilidad": 0.625,
+                    "score_match": 0.625,
+                    "final_score": 0.625,
+                    "evidence_coverage": 83.3,
+                    "evaluation": {
+                        "ambiente tranquilo": "confirmed",
+                        "adecuado para estudiar": "partial",
+                        "adecuado para trabajar": "confirmed",
+                        "mesas cómodas": "mixed",
+                        "disponibilidad de wifi": "confirmed",
+                        "disponibilidad de enchufes": "unknown"
+                    },
+                    "explanation": "Cafe de la Luz ofrece un entorno tranquilo y wifi confirmado, siendo adecuado para trabajar. Las mesas tienen opiniones mixtas y su idoneidad para estudiar es aproximada, así que quizás quieras probarlo primero.",
+                    "position": 3
+                },
+                {
+                    "itemId": "5870249",
+                    "name": "HanSo Cafe",
+                    "valoracion_media": 4.25,
+                    "num_resenas": 408,
+                    "compatibility": 54.2,
+                    "compatibilidad": 0.542,
+                    "score_match": 0.542,
+                    "final_score": 0.542,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "ambiente tranquilo": "unknown",
+                        "adecuado para estudiar": "mixed",
+                        "adecuado para trabajar": "confirmed",
+                        "mesas cómodas": "unknown",
+                        "disponibilidad de wifi": "confirmed",
+                        "disponibilidad de enchufes": "confirmed"
+                    },
+                    "explanation": "HanSo Cafe cuenta con wifi y enchufes, y se menciona que es adecuado para trabajar. Sin embargo, no sabemos si el ambiente es tranquilo ni si las mesas son cómodas, y las opiniones sobre estudiar son contradictorias.",
+                    "position": 4
+                },
+                {
+                    "itemId": "2408938",
+                    "name": "Toma Cafe",
+                    "valoracion_media": 4.3,
+                    "num_resenas": 641,
+                    "compatibility": 54.2,
+                    "compatibilidad": 0.542,
+                    "score_match": 0.542,
+                    "final_score": 0.542,
+                    "evidence_coverage": 83.3,
+                    "evaluation": {
+                        "ambiente tranquilo": "confirmed",
+                        "adecuado para estudiar": "mixed",
+                        "adecuado para trabajar": "unknown",
+                        "mesas cómodas": "contradicted",
+                        "disponibilidad de wifi": "confirmed",
+                        "disponibilidad de enchufes": "confirmed"
+                    },
+                    "explanation": "Toma Cafe tiene un ambiente tranquilo, wifi y enchufes disponibles, pero ten en cuenta que las reseñas indican que las mesas no son cómodas y no está claro si es el mejor lugar para trabajar.",
+                    "position": 5
+                },
+                {
+                    "itemId": "1105478",
+                    "name": "Starbucks Princesa 40",
+                    "valoracion_media": 3.53,
+                    "num_resenas": 326,
+                    "compatibility": 50.0,
+                    "compatibilidad": 0.5,
+                    "score_match": 0.5,
+                    "final_score": 0.5,
+                    "evidence_coverage": 50.0,
+                    "evaluation": {
+                        "ambiente tranquilo": "unknown",
+                        "adecuado para estudiar": "confirmed",
+                        "adecuado para trabajar": "unknown",
+                        "mesas cómodas": "confirmed",
+                        "disponibilidad de wifi": "confirmed",
+                        "disponibilidad de enchufes": "unknown"
+                    },
+                    "explanation": "Starbucks Princesa 40 es adecuado para estudiar, dispone de mesas cómodas y wifi confirmado. No tenemos datos sobre si el ambiente es tranquilo ni sobre la disponibilidad de enchufes.",
+                    "position": 6
+                },
+                {
+                    "itemId": "5536110",
+                    "name": "Federal Cafe",
+                    "valoracion_media": 3.8,
+                    "num_resenas": 1002,
+                    "compatibility": 50.0,
+                    "compatibilidad": 0.5,
+                    "score_match": 0.5,
+                    "final_score": 0.5,
+                    "evidence_coverage": 83.3,
+                    "evaluation": {
+                        "ambiente tranquilo": "unknown",
+                        "adecuado para estudiar": "mixed",
+                        "adecuado para trabajar": "mixed",
+                        "mesas cómodas": "confirmed",
+                        "disponibilidad de wifi": "partial",
+                        "disponibilidad de enchufes": "confirmed"
+                    },
+                    "explanation": "Federal Cafe tiene mesas cómodas y enchufes, aunque el wifi es parcial y las opiniones sobre estudiar y trabajar son mixtas. No sabemos si el ambiente es tranquilo.",
+                    "position": 7
+                },
+                {
+                    "itemId": "10377924",
+                    "name": "La General",
+                    "valoracion_media": 4.57,
+                    "num_resenas": 397,
+                    "compatibility": 50.0,
+                    "compatibilidad": 0.5,
+                    "score_match": 0.5,
+                    "final_score": 0.5,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "ambiente tranquilo": "confirmed",
+                        "adecuado para estudiar": "unknown",
+                        "adecuado para trabajar": "confirmed",
+                        "mesas cómodas": "contradicted",
+                        "disponibilidad de wifi": "confirmed",
+                        "disponibilidad de enchufes": "unknown"
+                    },
+                    "explanation": "La General es un lugar tranquilo y adecuado para trabajar, con wifi disponible. Sin embargo, las reseñas indican que las mesas no son cómodas y no hay información sobre los enchufes.",
+                    "position": 8
+                },
+                {
+                    "itemId": "4065636",
+                    "name": "Chocolateria 1902",
+                    "valoracion_media": 4.12,
+                    "num_resenas": 2425,
+                    "compatibility": 41.7,
+                    "compatibilidad": 0.41700000000000004,
+                    "score_match": 0.41700000000000004,
+                    "final_score": 0.41700000000000004,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "ambiente tranquilo": "confirmed",
+                        "adecuado para estudiar": "partial",
+                        "adecuado para trabajar": "partial",
+                        "mesas cómodas": "partial",
+                        "disponibilidad de wifi": "unknown",
+                        "disponibilidad de enchufes": "unknown"
+                    },
+                    "explanation": "Chocolateria 1902 tiene un ambiente tranquilo y podría servir para estudiar o trabajar de forma aproximada, con mesas que también tienen opiniones parciales. No sabemos si hay wifi ni enchufes.",
+                    "position": 9
+                },
+                {
+                    "itemId": "12167729",
+                    "name": "La Rollerie",
+                    "valoracion_media": 3.96,
+                    "num_resenas": 460,
+                    "compatibility": 41.7,
+                    "compatibilidad": 0.41700000000000004,
+                    "score_match": 0.41700000000000004,
+                    "final_score": 0.41700000000000004,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "ambiente tranquilo": "confirmed",
+                        "adecuado para estudiar": "partial",
+                        "adecuado para trabajar": "unknown",
+                        "mesas cómodas": "confirmed",
+                        "disponibilidad de wifi": "contradicted",
+                        "disponibilidad de enchufes": "unknown"
+                    },
+                    "explanation": "La Rollerie es un sitio tranquilo con mesas cómodas y es parcial para estudiar, pero ten en cuenta que las reseñas contradicen la disponibilidad de wifi y no sabemos si hay enchufes.",
+                    "position": 10
+                }
+            ]
+        },
+        "brunch": {
+            "id": "brunch",
+            "titulo": "Los mejores brunch",
+            "icono": "🥞",
+            "descripcion": "Desayunos que se convierten en planes.",
+            "preferences": [
+                "brunch de calidad",
+                "tostadas",
+                "tortitas",
+                "desayunos deliciosos"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "17340009",
+                    "name": "Zenith Brunch & Cocktails - Valverde",
+                    "valoracion_media": 4.82,
+                    "num_resenas": 3416,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "brunch de calidad": "confirmed",
+                        "tostadas": "confirmed",
+                        "tortitas": "confirmed",
+                        "desayunos deliciosos": "confirmed"
+                    },
+                    "explanation": "Si buscas un brunch completo, Zenith Brunch & Cocktails - Valverde puede ser una gran opción. Tienen tostadas y tortitas, y todo apunta a que sus desayunos son deliciosos. Un sitio ideal para disfrutar de una mañana tranquila en Madrid.",
+                    "position": 1
+                },
+                {
+                    "itemId": "2145736",
+                    "name": "Panela & Co",
+                    "valoracion_media": 3.83,
+                    "num_resenas": 358,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "brunch de calidad": "confirmed",
+                        "tostadas": "confirmed",
+                        "tortitas": "confirmed",
+                        "desayunos deliciosos": "confirmed"
+                    },
+                    "explanation": "Panela & Co encaja perfectamente con lo que buscas. Ofrecen brunch de calidad, tostadas y tortitas, además de desayunos que parecen estar muy bien. Es un plan perfecto para empezar el día con energía.",
+                    "position": 2
+                },
+                {
+                    "itemId": "10377924",
+                    "name": "La General",
+                    "valoracion_media": 4.57,
+                    "num_resenas": 397,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "brunch de calidad": "confirmed",
+                        "tostadas": "confirmed",
+                        "tortitas": "confirmed",
+                        "desayunos deliciosos": "confirmed"
+                    },
+                    "explanation": "La General es una apuesta segura para un desayuno delicioso. Tienen brunch de calidad, tostadas y tortitas, así que no te faltarán opciones para disfrutar de una mañana especial.",
+                    "position": 3
+                },
+                {
+                    "itemId": "4756767",
+                    "name": "La Bicicleta Cafe",
+                    "valoracion_media": 3.64,
+                    "num_resenas": 1033,
+                    "compatibility": 81.2,
+                    "compatibilidad": 0.812,
+                    "score_match": 0.812,
+                    "final_score": 0.812,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "brunch de calidad": "confirmed",
+                        "tostadas": "confirmed",
+                        "tortitas": "mixed",
+                        "desayunos deliciosos": "confirmed"
+                    },
+                    "explanation": "En La Bicicleta Cafe encontrarás un brunch de calidad y tostadas ricas. Sus desayunos son deliciosos, aunque las opiniones sobre las tortitas no son del todo unánimes. Puede ser un buen rincón para tu plan.",
+                    "position": 4
+                },
+                {
+                    "itemId": "5536110",
+                    "name": "Federal Cafe",
+                    "valoracion_media": 3.8,
+                    "num_resenas": 1002,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "brunch de calidad": "confirmed",
+                        "tostadas": "confirmed",
+                        "tortitas": "unknown",
+                        "desayunos deliciosos": "confirmed"
+                    },
+                    "explanation": "Federal Cafe ofrece brunch de calidad, tostadas y desayunos deliciosos. No tenemos información clara sobre si sirven tortitas, pero el resto de lo que buscas parece estar cubierto.",
+                    "position": 5
+                },
+                {
+                    "itemId": "8497939",
+                    "name": "Bendita Locura Coffee & Dreams",
+                    "valoracion_media": 3.97,
+                    "num_resenas": 468,
+                    "compatibility": 68.8,
+                    "compatibilidad": 0.688,
+                    "score_match": 0.688,
+                    "final_score": 0.688,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "brunch de calidad": "confirmed",
+                        "tostadas": "mixed",
+                        "tortitas": "partial",
+                        "desayunos deliciosos": "confirmed"
+                    },
+                    "explanation": "Bendita Locura Coffee & Dreams tiene desayunos deliciosos y un brunch interesante. Las tostadas generan opiniones variadas y las tortitas son una opción aproximada, así que tenlo en cuenta al elegir.",
+                    "position": 6
+                },
+                {
+                    "itemId": "4946211",
+                    "name": "The Toast Cafe",
+                    "valoracion_media": 3.88,
+                    "num_resenas": 299,
+                    "compatibility": 56.2,
+                    "compatibilidad": 0.562,
+                    "score_match": 0.562,
+                    "final_score": 0.562,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "brunch de calidad": "confirmed",
+                        "tostadas": "confirmed",
+                        "tortitas": "mixed",
+                        "desayunos deliciosos": "unknown"
+                    },
+                    "explanation": "The Toast Cafe es ideal si te gustan las tostadas y el brunch de calidad. Las tortitas tienen opiniones encontradas y no estamos seguros de la calidad general de sus desayunos, pero merece la pena echarle un vistazo.",
+                    "position": 7
+                },
+                {
+                    "itemId": "12400540",
+                    "name": "Plenti",
+                    "valoracion_media": 4.73,
+                    "num_resenas": 638,
+                    "compatibility": 56.2,
+                    "compatibilidad": 0.562,
+                    "score_match": 0.562,
+                    "final_score": 0.562,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "brunch de calidad": "confirmed",
+                        "tostadas": "mixed",
+                        "tortitas": "unknown",
+                        "desayunos deliciosos": "confirmed"
+                    },
+                    "explanation": "Plenti ofrece desayunos deliciosos y un brunch de calidad. Las tostadas tienen opiniones mixtas y no sabemos si disponen de tortitas, pero puede ser un buen sitio para tu mañana.",
+                    "position": 8
+                },
+                {
+                    "itemId": "7856584",
+                    "name": "Crusto",
+                    "valoracion_media": 3.35,
+                    "num_resenas": 292,
+                    "compatibility": 56.2,
+                    "compatibilidad": 0.562,
+                    "score_match": 0.562,
+                    "final_score": 0.562,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "brunch de calidad": "mixed",
+                        "tostadas": "confirmed",
+                        "tortitas": "unknown",
+                        "desayunos deliciosos": "confirmed"
+                    },
+                    "explanation": "Crusto tiene tostadas y desayunos deliciosos, aunque el brunch de calidad genera opiniones variadas. No tenemos datos sobre las tortitas, así que es un punto a considerar.",
+                    "position": 9
+                },
+                {
+                    "itemId": "3734444",
+                    "name": "Mur Cafe",
+                    "valoracion_media": 4.07,
+                    "num_resenas": 708,
+                    "compatibility": 56.2,
+                    "compatibilidad": 0.562,
+                    "score_match": 0.562,
+                    "final_score": 0.562,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "brunch de calidad": "mixed",
+                        "tostadas": "confirmed",
+                        "tortitas": "unknown",
+                        "desayunos deliciosos": "confirmed"
+                    },
+                    "explanation": "Mur Cafe ofrece tostadas y desayunos deliciosos. El brunch de calidad tiene opiniones encontradas y no sabemos si sirven tortitas, pero puede ser un lugar agradable para tu plan.",
+                    "position": 10
+                }
+            ]
+        },
+        "cafe": {
+            "id": "cafe",
+            "titulo": "Café de especialidad",
+            "icono": "☕",
+            "descripcion": "Para quienes disfrutan de cada sorbo.",
+            "preferences": [
+                "excelente café de especialidad",
+                "granos de calidad",
+                "buena preparación"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "2408938",
+                    "name": "Toma Cafe",
+                    "valoracion_media": 4.3,
+                    "num_resenas": 641,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "excelente café de especialidad": "confirmed",
+                        "granos de calidad": "confirmed",
+                        "buena preparación": "confirmed"
+                    },
+                    "explanation": "Si buscas un café de especialidad bien preparado, Toma Cafe es una apuesta segura. Sus granos de calidad y su buena preparación encajan perfectamente con lo que necesitas para disfrutar de una taza excelente.",
+                    "position": 1
+                },
+                {
+                    "itemId": "12094921",
+                    "name": "Bocono Specialty Coffee Roaster",
+                    "valoracion_media": 3.95,
+                    "num_resenas": 130,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "excelente café de especialidad": "confirmed",
+                        "granos de calidad": "confirmed",
+                        "buena preparación": "confirmed"
+                    },
+                    "explanation": "Bocono Specialty Coffee Roaster podría ser justo lo que buscas. Ofrecen café de especialidad con granos de calidad y una preparación cuidada, ideal para quienes valoran una buena taza.",
+                    "position": 2
+                },
+                {
+                    "itemId": "14168047",
+                    "name": "The Fix",
+                    "valoracion_media": 4.65,
+                    "num_resenas": 49,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "excelente café de especialidad": "confirmed",
+                        "granos de calidad": "confirmed",
+                        "buena preparación": "confirmed"
+                    },
+                    "explanation": "The Fix es una opción interesante si quieres café de especialidad y granos de calidad. Su buena preparación lo convierte en un lugar adecuado para disfrutar de un café bien hecho.",
+                    "position": 3
+                },
+                {
+                    "itemId": "10219697",
+                    "name": "Ruda Cafe",
+                    "valoracion_media": 4.53,
+                    "num_resenas": 81,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "excelente café de especialidad": "confirmed",
+                        "granos de calidad": "confirmed",
+                        "buena preparación": "confirmed"
+                    },
+                    "explanation": "Ruda Cafe cumple con lo que buscas en cuanto a café de especialidad, granos de calidad y buena preparación. Es un sitio recomendable para una pausa de café de nivel.",
+                    "position": 4
+                },
+                {
+                    "itemId": "5870249",
+                    "name": "HanSo Cafe",
+                    "valoracion_media": 4.25,
+                    "num_resenas": 408,
+                    "compatibility": 83.3,
+                    "compatibilidad": 0.833,
+                    "score_match": 0.833,
+                    "final_score": 0.833,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "excelente café de especialidad": "confirmed",
+                        "granos de calidad": "partial",
+                        "buena preparación": "confirmed"
+                    },
+                    "explanation": "HanSo Cafe ofrece excelente café de especialidad y buena preparación. En cuanto a los granos, la información no es del todo concluyente, pero sigue siendo una opción a considerar.",
+                    "position": 5
+                },
+                {
+                    "itemId": "12897322",
+                    "name": "Toma Cafe Olavide",
+                    "valoracion_media": 3.56,
+                    "num_resenas": 36,
+                    "compatibility": 66.7,
+                    "compatibilidad": 0.667,
+                    "score_match": 0.667,
+                    "final_score": 0.667,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "excelente café de especialidad": "confirmed",
+                        "granos de calidad": "unknown",
+                        "buena preparación": "confirmed"
+                    },
+                    "explanation": "Toma Cafe Olavide tiene excelente café de especialidad y buena preparación. No disponemos de información suficiente sobre la calidad de sus granos, así que tenlo en cuenta.",
+                    "position": 6
+                },
+                {
+                    "itemId": "12624979",
+                    "name": "Zero Point Coffee Shop",
+                    "valoracion_media": 4.66,
+                    "num_resenas": 50,
+                    "compatibility": 66.7,
+                    "compatibilidad": 0.667,
+                    "score_match": 0.667,
+                    "final_score": 0.667,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "excelente café de especialidad": "unknown",
+                        "granos de calidad": "confirmed",
+                        "buena preparación": "confirmed"
+                    },
+                    "explanation": "Zero Point Coffee Shop cuenta con granos de calidad y buena preparación, aunque no podemos confirmar si su café es de especialidad. Puede ser una opción si priorizas la materia prima.",
+                    "position": 7
+                },
+                {
+                    "itemId": "2213331",
+                    "name": "Cafe del Art",
+                    "valoracion_media": 4.2,
+                    "num_resenas": 1108,
+                    "compatibility": 50.0,
+                    "compatibilidad": 0.5,
+                    "score_match": 0.5,
+                    "final_score": 0.5,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "excelente café de especialidad": "unknown",
+                        "granos de calidad": "partial",
+                        "buena preparación": "confirmed"
+                    },
+                    "explanation": "Cafe del Art tiene buena preparación, pero la calidad de sus granos y si ofrece café de especialidad son aspectos poco claros. Mencionarlo solo si no te importa esa incertidumbre.",
+                    "position": 8
+                },
+                {
+                    "itemId": "1027419",
+                    "name": "Chocolateria San Gines",
+                    "valoracion_media": 4.18,
+                    "num_resenas": 23251,
+                    "compatibility": 33.3,
+                    "compatibilidad": 0.33299999999999996,
+                    "score_match": 0.33299999999999996,
+                    "final_score": 0.33299999999999996,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "excelente café de especialidad": "contradicted",
+                        "granos de calidad": "partial",
+                        "buena preparación": "partial"
+                    },
+                    "explanation": "Chocolateria San Gines no parece ser el lugar indicado si buscas excelente café de especialidad. Sus granos y preparación reciben opiniones mixtas, así que quizás prefieras otra opción.",
+                    "position": 9
+                },
+                {
+                    "itemId": "6404685",
+                    "name": "Matilda",
+                    "valoracion_media": 4.58,
+                    "num_resenas": 750,
+                    "compatibility": 16.7,
+                    "compatibilidad": 0.16699999999999998,
+                    "score_match": 0.16699999999999998,
+                    "final_score": 0.16699999999999998,
+                    "evidence_coverage": 33.3,
+                    "evaluation": {
+                        "excelente café de especialidad": "unknown",
+                        "granos de calidad": "partial",
+                        "buena preparación": "unknown"
+                    },
+                    "explanation": "Matilda es una incógnita en cuanto a café de especialidad, granos de calidad y buena preparación. No hay suficiente información para recomendarlo con confianza para este plan.",
+                    "position": 10
+                }
+            ]
+        },
+        "romanticas": {
+            "id": "romanticas",
+            "titulo": "Las más románticas",
+            "icono": "🌹",
+            "descripcion": "Rincones especiales para compartir.",
+            "preferences": [
+                "cafeterías románticas",
+                "ambiente íntimo",
+                "decoración bonita",
+                "luces cálidas"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "2361758",
+                    "name": "Cafe de la Luz",
+                    "valoracion_media": 4.23,
+                    "num_resenas": 682,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "cafeterías románticas": "confirmed",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "confirmed"
+                    },
+                    "explanation": "Cafe de la Luz parece hecho para ese plan romántico que tienes en mente. Su ambiente íntimo y su decoración bonita encajan perfectamente, además de contar con esas luces cálidas que buscas para crear una atmósfera especial.",
+                    "position": 1
+                },
+                {
+                    "itemId": "4756767",
+                    "name": "La Bicicleta Cafe",
+                    "valoracion_media": 3.64,
+                    "num_resenas": 1033,
+                    "compatibility": 87.5,
+                    "compatibilidad": 0.875,
+                    "score_match": 0.875,
+                    "final_score": 0.875,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "cafeterías románticas": "confirmed",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "partial"
+                    },
+                    "explanation": "Si buscas un rincón íntimo y bonito, La Bicicleta Cafe puede ser una buena opción. Tiene un ambiente romántico y una decoración cuidada, aunque las luces no siempre son tan cálidas como te gustaría.",
+                    "position": 2
+                },
+                {
+                    "itemId": "1716283",
+                    "name": "Vailima",
+                    "valoracion_media": 3.72,
+                    "num_resenas": 256,
+                    "compatibility": 87.5,
+                    "compatibilidad": 0.875,
+                    "score_match": 0.875,
+                    "final_score": 0.875,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "cafeterías románticas": "confirmed",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "partial"
+                    },
+                    "explanation": "Vailima ofrece ese ambiente íntimo y una decoración bonita ideal para una cita. Es un lugar confirmado como romántico, solo que no podemos asegurarte que sus luces sean siempre cálidas.",
+                    "position": 3
+                },
+                {
+                    "itemId": "1027419",
+                    "name": "Chocolateria San Gines",
+                    "valoracion_media": 4.18,
+                    "num_resenas": 23251,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías románticas": "confirmed",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "unknown"
+                    },
+                    "explanation": "Chocolateria San Gines es una opción romántica con un ambiente íntimo y una decoración bonita. No tenemos información suficiente sobre si cuenta con luces cálidas, así que es algo que podrías comprobar al llegar.",
+                    "position": 4
+                },
+                {
+                    "itemId": "697445",
+                    "name": "Cafe de Oriente",
+                    "valoracion_media": 3.9,
+                    "num_resenas": 1311,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías románticas": "confirmed",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "unknown"
+                    },
+                    "explanation": "Cafe de Oriente combina un ambiente íntimo con una decoración bonita, perfecto para un plan romántico. No sabemos con certeza si su iluminación es cálida, por lo que es un detalle al aire.",
+                    "position": 5
+                },
+                {
+                    "itemId": "8497939",
+                    "name": "Bendita Locura Coffee & Dreams",
+                    "valoracion_media": 3.97,
+                    "num_resenas": 468,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías románticas": "confirmed",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "unknown"
+                    },
+                    "explanation": "Bendita Locura Coffee & Dreams tiene un ambiente íntimo y una decoración bonita que encaja con una cita romántica. No podemos confirmarte si dispone de luces cálidas.",
+                    "position": 6
+                },
+                {
+                    "itemId": "2403630",
+                    "name": "Murillo Cafe - Restaurante",
+                    "valoracion_media": 4.07,
+                    "num_resenas": 800,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías románticas": "unknown",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "confirmed"
+                    },
+                    "explanation": "Murillo Cafe - Restaurante ofrece un ambiente íntimo, decoración bonita y luces cálidas. No podemos confirmarte si se considera específicamente un lugar romántico.",
+                    "position": 7
+                },
+                {
+                    "itemId": "6845079",
+                    "name": "JARDIN SALVADOR BACHILLER",
+                    "valoracion_media": 3.51,
+                    "num_resenas": 1393,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías románticas": "confirmed",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "unknown"
+                    },
+                    "explanation": "JARDIN SALVADOR BACHILLER es un lugar romántico con un ambiente íntimo y una decoración bonita. No tenemos datos sobre si su iluminación es cálida.",
+                    "position": 8
+                },
+                {
+                    "itemId": "12932539",
+                    "name": "Mama Framboise",
+                    "valoracion_media": 3.47,
+                    "num_resenas": 108,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías románticas": "confirmed",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "unknown"
+                    },
+                    "explanation": "Mama Framboise parece ideal para una cita, con un ambiente íntimo y una decoración bonita. No podemos asegurarte que cuente con luces cálidas.",
+                    "position": 9
+                },
+                {
+                    "itemId": "10377924",
+                    "name": "La General",
+                    "valoracion_media": 4.57,
+                    "num_resenas": 397,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías románticas": "unknown",
+                        "ambiente íntimo": "confirmed",
+                        "decoración bonita": "confirmed",
+                        "luces cálidas": "confirmed"
+                    },
+                    "explanation": "La General tiene un ambiente íntimo, decoración bonita y luces cálidas. No podemos confirmarte si es un lugar específicamente romántico.",
+                    "position": 10
+                }
+            ]
+        },
+        "amigos": {
+            "id": "amigos",
+            "titulo": "Planes con amigos",
+            "icono": "🥂",
+            "descripcion": "Conversaciones que duran horas.",
+            "preferences": [
+                "espacio cómodo",
+                "adecuado para quedar con amigos",
+                "ambiente agradable",
+                "espacio para grupos"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "17340009",
+                    "name": "Zenith Brunch & Cocktails - Valverde",
+                    "valoracion_media": 4.82,
+                    "num_resenas": 3416,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "espacio cómodo": "confirmed",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "confirmed"
+                    },
+                    "explanation": "Zenith Brunch & Cocktails - Valverde parece ideal para ese plan con amigos. Tiene espacio cómodo, ambiente agradable y sitio para grupos, así que encaja bien con lo que buscas para quedar sin prisas.",
+                    "position": 1
+                },
+                {
+                    "itemId": "2361758",
+                    "name": "Cafe de la Luz",
+                    "valoracion_media": 4.23,
+                    "num_resenas": 682,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "espacio cómodo": "confirmed",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "confirmed"
+                    },
+                    "explanation": "Cafe de la Luz puede ser un buen rincón para reunirte con tus amigos. Cuenta con espacio cómodo, ambiente agradable y espacio para grupos, perfecto para una charla tranquila.",
+                    "position": 2
+                },
+                {
+                    "itemId": "4065636",
+                    "name": "Chocolateria 1902",
+                    "valoracion_media": 4.12,
+                    "num_resenas": 2425,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "espacio cómodo": "confirmed",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "confirmed"
+                    },
+                    "explanation": "Si buscas un sitio agradable para quedar con amigos, Chocolateria 1902 ofrece espacio cómodo, ambiente agradable y espacio para grupos. Puede encajar con ese plan que tienes en mente.",
+                    "position": 3
+                },
+                {
+                    "itemId": "697440",
+                    "name": "Cafe Comercial",
+                    "valoracion_media": 3.53,
+                    "num_resenas": 701,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "espacio cómodo": "confirmed",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "confirmed"
+                    },
+                    "explanation": "Cafe Comercial parece adecuado para reuniones con amigos. Tiene espacio cómodo, ambiente agradable y espacio para grupos, así que podría ser una buena opción para vuestro encuentro.",
+                    "position": 4
+                },
+                {
+                    "itemId": "4756767",
+                    "name": "La Bicicleta Cafe",
+                    "valoracion_media": 3.64,
+                    "num_resenas": 1033,
+                    "compatibility": 87.5,
+                    "compatibilidad": 0.875,
+                    "score_match": 0.875,
+                    "final_score": 0.875,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "espacio cómodo": "confirmed",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "partial"
+                    },
+                    "explanation": "La Bicicleta Cafe tiene espacio cómodo y ambiente agradable para quedar con amigos. En cuanto al espacio para grupos, la información no es del todo clara, así que conviene tenerlo en cuenta.",
+                    "position": 5
+                },
+                {
+                    "itemId": "6845079",
+                    "name": "JARDIN SALVADOR BACHILLER",
+                    "valoracion_media": 3.51,
+                    "num_resenas": 1393,
+                    "compatibility": 87.5,
+                    "compatibilidad": 0.875,
+                    "score_match": 0.875,
+                    "final_score": 0.875,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "espacio cómodo": "confirmed",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "partial"
+                    },
+                    "explanation": "JARDIN SALVADOR BACHILLER ofrece espacio cómodo y ambiente agradable para quedar con amigos. Sobre el espacio para grupos, los datos no son concluyentes, así que vale la pena verificarlo.",
+                    "position": 6
+                },
+                {
+                    "itemId": "3179712",
+                    "name": "La Botilleria",
+                    "valoracion_media": 3.41,
+                    "num_resenas": 355,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "espacio cómodo": "confirmed",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "unknown"
+                    },
+                    "explanation": "La Botilleria parece un lugar cómodo y agradable para quedar con amigos. No disponemos de información suficiente sobre si tiene espacio para grupos, así que es algo a considerar.",
+                    "position": 7
+                },
+                {
+                    "itemId": "6480275",
+                    "name": "La Nueva Martina",
+                    "valoracion_media": 4.34,
+                    "num_resenas": 397,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "espacio cómodo": "confirmed",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "unknown"
+                    },
+                    "explanation": "La Nueva Martina cuenta con espacio cómodo y ambiente agradable para quedar con amigos. Sobre el espacio para grupos, no tenemos datos suficientes para confirmarlo.",
+                    "position": 8
+                },
+                {
+                    "itemId": "8497939",
+                    "name": "Bendita Locura Coffee & Dreams",
+                    "valoracion_media": 3.97,
+                    "num_resenas": 468,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "espacio cómodo": "unknown",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "confirmed"
+                    },
+                    "explanation": "Bendita Locura Coffee & Dreams es adecuado para quedar con amigos y tiene espacio para grupos, con ambiente agradable. No sabemos con certeza si el espacio es cómodo, así que conviene tenerlo presente.",
+                    "position": 9
+                },
+                {
+                    "itemId": "1775780",
+                    "name": "Taberna Alhambra",
+                    "valoracion_media": 4.16,
+                    "num_resenas": 1999,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "espacio cómodo": "unknown",
+                        "adecuado para quedar con amigos": "confirmed",
+                        "ambiente agradable": "confirmed",
+                        "espacio para grupos": "confirmed"
+                    },
+                    "explanation": "Taberna Alhambra parece adecuada para quedar con amigos y tiene espacio para grupos, además de ambiente agradable. No disponemos de información suficiente sobre si el espacio es cómodo.",
+                    "position": 10
+                }
+            ]
+        },
+        "reposteria": {
+            "id": "reposteria",
+            "titulo": "Tartas y repostería",
+            "icono": "🍰",
+            "descripcion": "Los pequeños caprichos más dulces.",
+            "preferences": [
+                "tartas caseras",
+                "repostería artesanal",
+                "postres deliciosos"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "2071743",
+                    "name": "La Mallorquina",
+                    "valoracion_media": 4.15,
+                    "num_resenas": 3668,
+                    "compatibility": 83.3,
+                    "compatibilidad": 0.833,
+                    "score_match": 0.833,
+                    "final_score": 0.833,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "tartas caseras": "partial",
+                        "repostería artesanal": "confirmed",
+                        "postres deliciosos": "confirmed"
+                    },
+                    "explanation": "Si buscas un lugar con tradición para disfrutar de una buena tarta, La Mallorquina puede ser una opción acertada. Su repostería artesanal y sus postres suelen gustar mucho, aunque no podemos asegurar que todas sus tartas sean caseras.",
+                    "position": 1
+                },
+                {
+                    "itemId": "4065636",
+                    "name": "Chocolateria 1902",
+                    "valoracion_media": 4.12,
+                    "num_resenas": 2425,
+                    "compatibility": 83.3,
+                    "compatibilidad": 0.833,
+                    "score_match": 0.833,
+                    "final_score": 0.833,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "tartas caseras": "partial",
+                        "repostería artesanal": "confirmed",
+                        "postres deliciosos": "confirmed"
+                    },
+                    "explanation": "Chocolateria 1902 es ideal si te apetece un postre delicioso y una repostería hecha con cuidado. Tiene un ambiente acogedor para una pausa dulce, aunque no podemos confirmar que todas sus tartas sean caseras.",
+                    "position": 2
+                },
+                {
+                    "itemId": "8375219",
+                    "name": "Home Bakery",
+                    "valoracion_media": 3.79,
+                    "num_resenas": 66,
+                    "compatibility": 66.7,
+                    "compatibilidad": 0.667,
+                    "score_match": 0.667,
+                    "final_score": 0.667,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "tartas caseras": "confirmed",
+                        "repostería artesanal": "confirmed",
+                        "postres deliciosos": "unknown"
+                    },
+                    "explanation": "Home Bakery encaja perfectamente con tu plan si buscas tartas caseras y repostería artesanal. Es un rincón pensado para disfrutar de un postre tranquilo, aunque no disponemos de información suficiente sobre la variedad de sus postres.",
+                    "position": 3
+                },
+                {
+                    "itemId": "3637225",
+                    "name": "Celicioso Hortaleza",
+                    "valoracion_media": 4.33,
+                    "num_resenas": 1263,
+                    "compatibility": 66.7,
+                    "compatibilidad": 0.667,
+                    "score_match": 0.667,
+                    "final_score": 0.667,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "tartas caseras": "unknown",
+                        "repostería artesanal": "confirmed",
+                        "postres deliciosos": "confirmed"
+                    },
+                    "explanation": "Celicioso Hortaleza ofrece repostería artesanal y postres deliciosos, perfectos para un momento dulce. No podemos confirmar si sus tartas son caseras, así que tenlo en cuenta si es algo imprescindible para ti.",
+                    "position": 4
+                },
+                {
+                    "itemId": "12400540",
+                    "name": "Plenti",
+                    "valoracion_media": 4.73,
+                    "num_resenas": 638,
+                    "compatibility": 66.7,
+                    "compatibilidad": 0.667,
+                    "score_match": 0.667,
+                    "final_score": 0.667,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "tartas caseras": "confirmed",
+                        "repostería artesanal": "unknown",
+                        "postres deliciosos": "confirmed"
+                    },
+                    "explanation": "Plenti es una buena alternativa si quieres probar tartas caseras y postres deliciosos. No tenemos datos suficientes sobre si su repostería es artesanal, pero puede ser un lugar agradable para tu plan.",
+                    "position": 5
+                },
+                {
+                    "itemId": "14123503",
+                    "name": "Freedom Cakes Cafe",
+                    "valoracion_media": 4.5,
+                    "num_resenas": 129,
+                    "compatibility": 66.7,
+                    "compatibilidad": 0.667,
+                    "score_match": 0.667,
+                    "final_score": 0.667,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "tartas caseras": "confirmed",
+                        "repostería artesanal": "unknown",
+                        "postres deliciosos": "confirmed"
+                    },
+                    "explanation": "Freedom Cakes Cafe destaca por sus tartas caseras y sus postres deliciosos. No podemos asegurar que su repostería sea artesanal, pero es una opción interesante para disfrutar de algo dulce.",
+                    "position": 6
+                },
+                {
+                    "itemId": "3734444",
+                    "name": "Mur Cafe",
+                    "valoracion_media": 4.07,
+                    "num_resenas": 708,
+                    "compatibility": 66.7,
+                    "compatibilidad": 0.667,
+                    "score_match": 0.667,
+                    "final_score": 0.667,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "tartas caseras": "confirmed",
+                        "repostería artesanal": "confirmed",
+                        "postres deliciosos": "unknown"
+                    },
+                    "explanation": "Mur Cafe combina tartas caseras con repostería artesanal, ideal para una tarde tranquila. No disponemos de información suficiente sobre sus postres, así que te recomendamos preguntar en el local.",
+                    "position": 7
+                },
+                {
+                    "itemId": "1027419",
+                    "name": "Chocolateria San Gines",
+                    "valoracion_media": 4.18,
+                    "num_resenas": 23251,
+                    "compatibility": 50.0,
+                    "compatibilidad": 0.5,
+                    "score_match": 0.5,
+                    "final_score": 0.5,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "tartas caseras": "unknown",
+                        "repostería artesanal": "partial",
+                        "postres deliciosos": "confirmed"
+                    },
+                    "explanation": "Chocolateria San Gines es conocida por sus postres deliciosos, aunque su repostería es solo parcialmente artesanal y no podemos confirmar si sus tartas son caseras.",
+                    "position": 8
+                },
+                {
+                    "itemId": "4641739",
+                    "name": "La Cocina de mi Vecina",
+                    "valoracion_media": 4.37,
+                    "num_resenas": 595,
+                    "compatibility": 50.0,
+                    "compatibilidad": 0.5,
+                    "score_match": 0.5,
+                    "final_score": 0.5,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "tartas caseras": "confirmed",
+                        "repostería artesanal": "unknown",
+                        "postres deliciosos": "partial"
+                    },
+                    "explanation": "La Cocina de mi Vecina ofrece tartas caseras y postres que suelen gustar, aunque no tenemos datos sobre si su repostería es artesanal. Puede ser un lugar acogedor para tu plan.",
+                    "position": 9
+                },
+                {
+                    "itemId": "10219697",
+                    "name": "Ruda Cafe",
+                    "valoracion_media": 4.53,
+                    "num_resenas": 81,
+                    "compatibility": 50.0,
+                    "compatibilidad": 0.5,
+                    "score_match": 0.5,
+                    "final_score": 0.5,
+                    "evidence_coverage": 66.7,
+                    "evaluation": {
+                        "tartas caseras": "confirmed",
+                        "repostería artesanal": "partial",
+                        "postres deliciosos": "unknown"
+                    },
+                    "explanation": "Ruda Cafe tiene tartas caseras y una repostería parcialmente artesanal. No disponemos de información suficiente sobre sus postres, así que te animamos a descubrirlo por ti mismo.",
+                    "position": 10
+                }
+            ]
+        },
+        "matcha": {
+            "id": "matcha",
+            "titulo": "El mejor matcha",
+            "icono": "🍵",
+            "descripcion": "Un pequeño momento de calma.",
+            "preferences": [
+                "matcha de calidad",
+                "bebidas de matcha deliciosas"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "14157379",
+                    "name": "Religion Speciality Coffee",
+                    "valoracion_media": 4.03,
+                    "num_resenas": 102,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "confirmed",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "Si buscas un buen matcha, Religion Speciality Coffee es una apuesta segura. Tienen matcha de calidad y sus bebidas están deliciosas, perfectas para disfrutar de un momento tranquilo en Madrid.",
+                    "position": 1
+                },
+                {
+                    "itemId": "17168891",
+                    "name": "El Perro de Pavlov",
+                    "valoracion_media": 4.84,
+                    "num_resenas": 58,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "confirmed",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "El Perro de Pavlov es un lugar encantador para probar matcha. Su producto es de calidad y las bebidas están riquísimas, ideales si quieres darte un capricho dulce y diferente.",
+                    "position": 2
+                },
+                {
+                    "itemId": "19328180",
+                    "name": "Sweet Studio",
+                    "valoracion_media": 4.22,
+                    "num_resenas": 18,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "confirmed",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "Sweet Studio te ofrece matcha de calidad y bebidas deliciosas. Es un sitio acogedor para relajarte y disfrutar de un buen té verde mientras desconectas del ritmo de la ciudad.",
+                    "position": 3
+                },
+                {
+                    "itemId": "9981918",
+                    "name": "Bianchi Kiosko Cafe",
+                    "valoracion_media": 4.65,
+                    "num_resenas": 46,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "partial",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "En Bianchi Kiosko Cafe encontrarás bebidas de matcha deliciosas, aunque la calidad del matcha no está del todo clara. Puede ser una opción interesante si lo que buscas es el sabor.",
+                    "position": 4
+                },
+                {
+                    "itemId": "17340009",
+                    "name": "Zenith Brunch & Cocktails - Valverde",
+                    "valoracion_media": 4.82,
+                    "num_resenas": 3416,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "partial",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "Zenith Brunch & Cocktails - Valverde sirve bebidas de matcha riquísimas. Es un sitio agradable para un brunch, aunque no podemos confirmarte que el matcha sea de máxima calidad.",
+                    "position": 5
+                },
+                {
+                    "itemId": "10721525",
+                    "name": "Mistura Ice Cream",
+                    "valoracion_media": 4.12,
+                    "num_resenas": 82,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "partial",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "Mistura Ice Cream tiene bebidas de matcha deliciosas, perfectas para un capricho refrescante. Eso sí, la calidad del matcha no está asegurada, así que ve con curiosidad.",
+                    "position": 6
+                },
+                {
+                    "itemId": "13002276",
+                    "name": "Delish Vegan Doughnuts",
+                    "valoracion_media": 4.05,
+                    "num_resenas": 108,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "partial",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "Delish Vegan Doughnuts ofrece bebidas de matcha riquísimas para acompañar sus dulces. Es un plan ideal si te gusta lo vegano, aunque la calidad del matcha no está confirmada.",
+                    "position": 7
+                },
+                {
+                    "itemId": "15739772",
+                    "name": "Frutas Prohibidas",
+                    "valoracion_media": 4.14,
+                    "num_resenas": 172,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "partial",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "Frutas Prohibidas sirve bebidas de matcha deliciosas en un ambiente especial. Es una buena opción para probar algo nuevo, aunque no podemos garantizar la calidad del matcha.",
+                    "position": 8
+                },
+                {
+                    "itemId": "11694289",
+                    "name": "Crusto",
+                    "valoracion_media": 3.32,
+                    "num_resenas": 173,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "partial",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "Crusto tiene bebidas de matcha deliciosas, ideales para acompañar un buen desayuno. Ten en cuenta que la calidad del matcha no está del todo clara.",
+                    "position": 9
+                },
+                {
+                    "itemId": "5870249",
+                    "name": "HanSo Cafe",
+                    "valoracion_media": 4.25,
+                    "num_resenas": 408,
+                    "compatibility": 62.5,
+                    "compatibilidad": 0.625,
+                    "score_match": 0.625,
+                    "final_score": 0.625,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "matcha de calidad": "mixed",
+                        "bebidas de matcha deliciosas": "confirmed"
+                    },
+                    "explanation": "HanSo Cafe ofrece bebidas de matcha deliciosas, pero las opiniones sobre la calidad del matcha son contradictorias. Puede ser una experiencia interesante si quieres juzgar por ti mismo.",
+                    "position": 10
+                }
+            ]
+        },
+        "originales": {
+            "id": "originales",
+            "titulo": "Las más originales",
+            "icono": "✨",
+            "descripcion": "Cafeterías que parecen de otro mundo.",
+            "preferences": [
+                "cafeterías originales",
+                "temáticas",
+                "decoración singular",
+                "experiencias diferentes"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "17340009",
+                    "name": "Zenith Brunch & Cocktails - Valverde",
+                    "valoracion_media": 4.82,
+                    "num_resenas": 3416,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "cafeterías originales": "confirmed",
+                        "temáticas": "confirmed",
+                        "decoración singular": "confirmed",
+                        "experiencias diferentes": "confirmed"
+                    },
+                    "explanation": "Zenith Brunch & Cocktails en Valverde parece hecho para ti. Tiene una propuesta original y una decoración singular que invita a vivir una experiencia diferente. Es ideal si buscas algo más que un café común y corriente en un entorno temático y cuidado.",
+                    "position": 1
+                },
+                {
+                    "itemId": "6845079",
+                    "name": "JARDIN SALVADOR BACHILLER",
+                    "valoracion_media": 3.51,
+                    "num_resenas": 1393,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "cafeterías originales": "confirmed",
+                        "temáticas": "confirmed",
+                        "decoración singular": "confirmed",
+                        "experiencias diferentes": "confirmed"
+                    },
+                    "explanation": "Jardin Salvador Bachiller destaca por su decoración singular y su ambiente temático. Es una cafetería original que ofrece una experiencia diferente, perfecta para desconectar y disfrutar de un espacio con personalidad propia en Madrid.",
+                    "position": 2
+                },
+                {
+                    "itemId": "10310711",
+                    "name": "Celicioso by Only YOU Hotels",
+                    "valoracion_media": 4.27,
+                    "num_resenas": 496,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "cafeterías originales": "confirmed",
+                        "temáticas": "confirmed",
+                        "decoración singular": "confirmed",
+                        "experiencias diferentes": "confirmed"
+                    },
+                    "explanation": "Celicioso by Only YOU Hotels combina una decoración singular con una propuesta original y temática. Es un lugar pensado para vivir una experiencia diferente, ideal si buscas un rincón especial y alejado de lo habitual para tomar un café.",
+                    "position": 3
+                },
+                {
+                    "itemId": "1027419",
+                    "name": "Chocolateria San Gines",
+                    "valoracion_media": 4.18,
+                    "num_resenas": 23251,
+                    "compatibility": 87.5,
+                    "compatibilidad": 0.875,
+                    "score_match": 0.875,
+                    "final_score": 0.875,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "cafeterías originales": "confirmed",
+                        "temáticas": "partial",
+                        "decoración singular": "confirmed",
+                        "experiencias diferentes": "confirmed"
+                    },
+                    "explanation": "Chocolatería San Ginés es un clásico con una decoración singular y una experiencia diferente que destaca. Aunque su carácter temático es más aproximado, sigue siendo una cafetería original perfecta para un plan tradicional y con encanto.",
+                    "position": 4
+                },
+                {
+                    "itemId": "10361300",
+                    "name": "Fismuler",
+                    "valoracion_media": 4.06,
+                    "num_resenas": 1081,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías originales": "confirmed",
+                        "temáticas": "confirmed",
+                        "decoración singular": "confirmed",
+                        "experiencias diferentes": "unknown"
+                    },
+                    "explanation": "Fismuler es una cafetería original con una temática definida y una decoración singular. No tenemos suficiente información sobre si ofrece experiencias diferentes, pero su entorno ya lo convierte en una opción interesante para tu plan.",
+                    "position": 5
+                },
+                {
+                    "itemId": "2145736",
+                    "name": "Panela & Co",
+                    "valoracion_media": 3.83,
+                    "num_resenas": 358,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías originales": "confirmed",
+                        "temáticas": "confirmed",
+                        "decoración singular": "unknown",
+                        "experiencias diferentes": "confirmed"
+                    },
+                    "explanation": "Panela & Co es una cafetería original y temática que ofrece una experiencia diferente. No disponemos de información suficiente sobre su decoración, pero su propuesta puede encajar bien si buscas un lugar con personalidad.",
+                    "position": 6
+                },
+                {
+                    "itemId": "3222782",
+                    "name": "Le Pain Quotidien",
+                    "valoracion_media": 3.04,
+                    "num_resenas": 543,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías originales": "confirmed",
+                        "temáticas": "confirmed",
+                        "decoración singular": "confirmed",
+                        "experiencias diferentes": "unknown"
+                    },
+                    "explanation": "Le Pain Quotidien es una cafetería original y temática con una decoración singular. No sabemos con certeza si ofrece experiencias diferentes, pero su ambiente cuidado puede ser un buen punto de partida para tu búsqueda.",
+                    "position": 7
+                },
+                {
+                    "itemId": "3637225",
+                    "name": "Celicioso Hortaleza",
+                    "valoracion_media": 4.33,
+                    "num_resenas": 1263,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías originales": "unknown",
+                        "temáticas": "confirmed",
+                        "decoración singular": "confirmed",
+                        "experiencias diferentes": "confirmed"
+                    },
+                    "explanation": "Celicioso Hortaleza tiene una temática definida y una decoración singular, además de ofrecer una experiencia diferente. No tenemos información suficiente para confirmar si es una cafetería original, pero su entorno sí parece singular.",
+                    "position": 8
+                },
+                {
+                    "itemId": "10377924",
+                    "name": "La General",
+                    "valoracion_media": 4.57,
+                    "num_resenas": 397,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías originales": "confirmed",
+                        "temáticas": "unknown",
+                        "decoración singular": "confirmed",
+                        "experiencias diferentes": "confirmed"
+                    },
+                    "explanation": "La General es una cafetería original con una decoración singular y una experiencia diferente. No disponemos de datos suficientes sobre si es un lugar temático, pero su propuesta puede resultar interesante para tu plan.",
+                    "position": 9
+                },
+                {
+                    "itemId": "6404685",
+                    "name": "Matilda",
+                    "valoracion_media": 4.58,
+                    "num_resenas": 750,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "cafeterías originales": "confirmed",
+                        "temáticas": "unknown",
+                        "decoración singular": "confirmed",
+                        "experiencias diferentes": "confirmed"
+                    },
+                    "explanation": "Matilda es una cafetería original con una decoración singular y una experiencia diferente. No sabemos si tiene una temática concreta, pero su entorno puede ser una buena opción si buscas algo fuera de lo común.",
+                    "position": 10
+                }
+            ]
+        },
+        "economicas": {
+            "id": "economicas",
+            "titulo": "Calidad-precio",
+            "icono": "🤎",
+            "descripcion": "Disfrutar no tiene por qué ser caro.",
+            "preferences": [
+                "precio económico",
+                "buena relación calidad-precio",
+                "buena comida",
+                "buen café"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "1027419",
+                    "name": "Chocolateria San Gines",
+                    "valoracion_media": 4.18,
+                    "num_resenas": 23251,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "precio económico": "confirmed",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "confirmed"
+                    },
+                    "explanation": "Si buscas un clásico de Madrid para disfrutar sin gastar de más, este lugar es una apuesta segura. Su buena comida y su café acompañan perfectamente un plan tranquilo y económico, ideal para saborear el momento sin prisas.",
+                    "position": 1
+                },
+                {
+                    "itemId": "3222782",
+                    "name": "Le Pain Quotidien",
+                    "valoracion_media": 3.04,
+                    "num_resenas": 543,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "precio económico": "confirmed",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "confirmed"
+                    },
+                    "explanation": "Este sitio encaja bien con lo que necesitas: precios contenidos, buena comida y un café que cumple. Es una opción cómoda para una pausa agradable sin que la cuenta se dispare.",
+                    "position": 2
+                },
+                {
+                    "itemId": "4065636",
+                    "name": "Chocolateria 1902",
+                    "valoracion_media": 4.12,
+                    "num_resenas": 2425,
+                    "compatibility": 81.2,
+                    "compatibilidad": 0.812,
+                    "score_match": 0.812,
+                    "final_score": 0.812,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "precio económico": "mixed",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "confirmed"
+                    },
+                    "explanation": "Una cafetería con buena comida y café, aunque el precio no termina de convencer a todo el mundo. Aun así, la relación calidad-precio sigue siendo sólida para un plan relajado.",
+                    "position": 3
+                },
+                {
+                    "itemId": "2361758",
+                    "name": "Cafe de la Luz",
+                    "valoracion_media": 4.23,
+                    "num_resenas": 682,
+                    "compatibility": 81.2,
+                    "compatibilidad": 0.812,
+                    "score_match": 0.812,
+                    "final_score": 0.812,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "precio económico": "confirmed",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "mixed"
+                    },
+                    "explanation": "Buena comida y precios económicos en un entorno acogedor. El café genera opiniones divididas, así que vale la pena probarlo y ver si encaja con tu gusto.",
+                    "position": 4
+                },
+                {
+                    "itemId": "17340009",
+                    "name": "Zenith Brunch & Cocktails - Valverde",
+                    "valoracion_media": 4.82,
+                    "num_resenas": 3416,
+                    "compatibility": 81.2,
+                    "compatibilidad": 0.812,
+                    "score_match": 0.812,
+                    "final_score": 0.812,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "precio económico": "mixed",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "confirmed"
+                    },
+                    "explanation": "Buena comida y café con una relación calidad-precio correcta, aunque no es el sitio más barato. Funciona bien si buscas algo más especial sin pasarte del presupuesto.",
+                    "position": 5
+                },
+                {
+                    "itemId": "2403630",
+                    "name": "Murillo Cafe - Restaurante",
+                    "valoracion_media": 4.07,
+                    "num_resenas": 800,
+                    "compatibility": 81.2,
+                    "compatibilidad": 0.812,
+                    "score_match": 0.812,
+                    "final_score": 0.812,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "precio económico": "mixed",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "confirmed"
+                    },
+                    "explanation": "Un lugar con buena comida y café, y una relación calidad-precio que se mantiene. El precio puede variar, así que conviene echar un vistazo antes de decidir.",
+                    "position": 6
+                },
+                {
+                    "itemId": "4698913",
+                    "name": "Rodilla",
+                    "valoracion_media": 3.57,
+                    "num_resenas": 426,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "precio económico": "confirmed",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "unknown"
+                    },
+                    "explanation": "Económica y con buena comida, ideal para un plan rápido y sin complicaciones. No tenemos información clara sobre su café, así que ese punto queda por descubrir.",
+                    "position": 7
+                },
+                {
+                    "itemId": "7243807",
+                    "name": "Cafe & Te",
+                    "valoracion_media": 3.14,
+                    "num_resenas": 455,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "precio económico": "unknown",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "confirmed"
+                    },
+                    "explanation": "Buena comida y café con una relación calidad-precio destacada. No sabemos si es económica, pero el conjunto puede merecer la pena para una pausa sabrosa.",
+                    "position": 8
+                },
+                {
+                    "itemId": "697445",
+                    "name": "Cafe de Oriente",
+                    "valoracion_media": 3.9,
+                    "num_resenas": 1311,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "precio económico": "unknown",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "confirmed"
+                    },
+                    "explanation": "Buena comida y café en un sitio con buena relación calidad-precio. El precio no está claro, así que conviene comprobarlo antes de ir.",
+                    "position": 9
+                },
+                {
+                    "itemId": "1775780",
+                    "name": "Taberna Alhambra",
+                    "valoracion_media": 4.16,
+                    "num_resenas": 1999,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "precio económico": "confirmed",
+                        "buena relación calidad-precio": "confirmed",
+                        "buena comida": "confirmed",
+                        "buen café": "unknown"
+                    },
+                    "explanation": "Una taberna económica con buena comida y una relación calidad-precio sólida. No sabemos cómo es su café, pero el resto encaja con un plan sencillo y sabroso.",
+                    "position": 10
+                }
+            ]
+        },
+        "escondidas": {
+            "id": "escondidas",
+            "titulo": "Joyas escondidas",
+            "icono": "🗝️",
+            "descripcion": "Secretos de Madrid por descubrir.",
+            "preferences": [
+                "poco conocidas",
+                "escondidas",
+                "acogedoras",
+                "encanto especial"
+            ],
+            "cafeterias": [
+                {
+                    "itemId": "1027419",
+                    "name": "Chocolateria San Gines",
+                    "valoracion_media": 4.18,
+                    "num_resenas": 23251,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "poco conocidas": "confirmed",
+                        "escondidas": "confirmed",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "confirmed"
+                    },
+                    "explanation": "Si buscas un rincón con historia y encanto, este lugar es una apuesta segura. Su ambiente acogedor y su carácter escondido lo hacen perfecto para un plan tranquilo y especial en Madrid.",
+                    "position": 1
+                },
+                {
+                    "itemId": "6845079",
+                    "name": "JARDIN SALVADOR BACHILLER",
+                    "valoracion_media": 3.51,
+                    "num_resenas": 1393,
+                    "compatibility": 100.0,
+                    "compatibilidad": 1.0,
+                    "score_match": 1.0,
+                    "final_score": 1.0,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "poco conocidas": "confirmed",
+                        "escondidas": "confirmed",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "confirmed"
+                    },
+                    "explanation": "Este espacio es ideal si quieres descubrir un sitio poco conocido y con mucho encanto. Su atmósfera acogedora y escondida invita a desconectar y disfrutar de un momento íntimo.",
+                    "position": 2
+                },
+                {
+                    "itemId": "4065636",
+                    "name": "Chocolateria 1902",
+                    "valoracion_media": 4.12,
+                    "num_resenas": 2425,
+                    "compatibility": 81.2,
+                    "compatibilidad": 0.812,
+                    "score_match": 0.812,
+                    "final_score": 0.812,
+                    "evidence_coverage": 100.0,
+                    "evaluation": {
+                        "poco conocidas": "confirmed",
+                        "escondidas": "mixed",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "confirmed"
+                    },
+                    "explanation": "Un lugar acogedor con un encanto especial que puede sorprenderte. Aunque no todos coinciden en lo escondido que está, sigue siendo una opción interesante para un café tranquilo.",
+                    "position": 3
+                },
+                {
+                    "itemId": "3989751",
+                    "name": "El Patio Vertical",
+                    "valoracion_media": 3.95,
+                    "num_resenas": 264,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "poco conocidas": "confirmed",
+                        "escondidas": "confirmed",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "unknown"
+                    },
+                    "explanation": "Si te apetece un sitio poco conocido y escondido, este podría ser tu próximo descubrimiento. Es acogedor, aunque no podemos asegurarte que tenga ese encanto especial que buscas.",
+                    "position": 4
+                },
+                {
+                    "itemId": "2361758",
+                    "name": "Cafe de la Luz",
+                    "valoracion_media": 4.23,
+                    "num_resenas": 682,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "poco conocidas": "confirmed",
+                        "escondidas": "confirmed",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "unknown"
+                    },
+                    "explanation": "Este rincón escondido y poco conocido es perfecto para quienes buscan un ambiente acogedor. No podemos confirmar si tiene un encanto especial, pero su tranquilidad es notable.",
+                    "position": 5
+                },
+                {
+                    "itemId": "6404685",
+                    "name": "Matilda",
+                    "valoracion_media": 4.58,
+                    "num_resenas": 750,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "poco conocidas": "confirmed",
+                        "escondidas": "unknown",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "confirmed"
+                    },
+                    "explanation": "Un sitio acogedor con un encanto especial que te gustará si buscas algo diferente. No estamos seguros de si es un lugar escondido, pero su ambiente es muy agradable.",
+                    "position": 6
+                },
+                {
+                    "itemId": "2403630",
+                    "name": "Murillo Cafe - Restaurante",
+                    "valoracion_media": 4.07,
+                    "num_resenas": 800,
+                    "compatibility": 75.0,
+                    "compatibilidad": 0.75,
+                    "score_match": 0.75,
+                    "final_score": 0.75,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "poco conocidas": "confirmed",
+                        "escondidas": "confirmed",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "unknown"
+                    },
+                    "explanation": "Ideal para un plan tranquilo en un lugar poco conocido y escondido. Su ambiente es muy acogedor, aunque no podemos confirmar si tiene ese encanto especial que mencionas.",
+                    "position": 7
+                },
+                {
+                    "itemId": "17340009",
+                    "name": "Zenith Brunch & Cocktails - Valverde",
+                    "valoracion_media": 4.82,
+                    "num_resenas": 3416,
+                    "compatibility": 62.5,
+                    "compatibilidad": 0.625,
+                    "score_match": 0.625,
+                    "final_score": 0.625,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "poco conocidas": "partial",
+                        "escondidas": "unknown",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "confirmed"
+                    },
+                    "explanation": "Si buscas un sitio acogedor con encanto especial, este lugar puede encajar en tu plan. No es muy poco conocido, y no sabemos si está escondido, pero su ambiente es agradable.",
+                    "position": 8
+                },
+                {
+                    "itemId": "12400540",
+                    "name": "Plenti",
+                    "valoracion_media": 4.73,
+                    "num_resenas": 638,
+                    "compatibility": 62.5,
+                    "compatibilidad": 0.625,
+                    "score_match": 0.625,
+                    "final_score": 0.625,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "poco conocidas": "confirmed",
+                        "escondidas": "partial",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "unknown"
+                    },
+                    "explanation": "Un rincón poco conocido y muy acogedor para disfrutar de un café. Puede que no esté del todo escondido, y no podemos confirmar si tiene un encanto especial.",
+                    "position": 9
+                },
+                {
+                    "itemId": "7351956",
+                    "name": "Little Big Cafe",
+                    "valoracion_media": 4.4,
+                    "num_resenas": 208,
+                    "compatibility": 62.5,
+                    "compatibilidad": 0.625,
+                    "score_match": 0.625,
+                    "final_score": 0.625,
+                    "evidence_coverage": 75.0,
+                    "evaluation": {
+                        "poco conocidas": "confirmed",
+                        "escondidas": "partial",
+                        "acogedoras": "confirmed",
+                        "encanto especial": "unknown"
+                    },
+                    "explanation": "Este sitio es poco conocido y tiene un ambiente muy acogedor. No está completamente escondido, y no sabemos si tiene ese encanto especial, pero puede ser una buena opción.",
+                    "position": 10
+                }
+            ]
+        }
+    }
+}
