@@ -79,3 +79,24 @@ class ClienteAPI:
         """Consulta el estado de Flask."""
 
         return self.pedir("GET", "/health")
+
+    def obtener_metricas(self):
+        """Consulta las métricas y los logs recientes de Flask."""
+
+        return self.pedir("GET", "/metrics")
+
+    def obtener_catalogo(self, busqueda=""):
+        """Lista de cafeterías del catálogo (GET /cafes)."""
+
+        ruta = "/cafes"
+
+        if busqueda.strip():
+            from urllib.parse import quote
+            ruta += "?q=" + quote(busqueda.strip())
+
+        return self.pedir("GET", ruta)
+
+    def obtener_cafe(self, item_id):
+        """Ficha de una cafetería (GET /cafes/<id>)."""
+
+        return self.pedir("GET", f"/cafes/{item_id}")

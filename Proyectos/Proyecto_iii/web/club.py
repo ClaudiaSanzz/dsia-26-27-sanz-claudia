@@ -1,4 +1,3 @@
-
 """Sistema de puntos y niveles de COFI."""
 
 import streamlit as st
@@ -105,7 +104,8 @@ def mostrar_club():
 
             </div>
             """)
-        # Botón de registro del Club COFI
+
+    # Botón de acceso a la comunidad
     st.write("")
 
     izquierda, centro, derecha = st.columns([1.5, 1, 1.5])
@@ -114,21 +114,7 @@ def mostrar_club():
         if st.button(
             "Registrarse ahora",
             key="registro_club",
-            use_container_width=True
+            width="stretch"
         ):
-            st.session_state["mostrar_registro"] = True
-
-    if st.session_state.get("mostrar_registro", False):
-        with st.form("form_registro_club"):
-            st.subheader("Únete a COFI")
-
-            nombre = st.text_input("Tu nombre")
-            correo = st.text_input("Correo electrónico")
-
-            enviar = st.form_submit_button("Crear mi cuenta")
-
-            if enviar:
-                st.info(
-                    "Este formulario es una demostración visual. "
-                    "El registro de usuarios todavía no está conectado."
-                )
+            st.query_params["pagina"] = "comunidad"
+            st.rerun()

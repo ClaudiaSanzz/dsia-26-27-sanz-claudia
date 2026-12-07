@@ -5,3 +5,7 @@ backgroundColor = "#F7F4EF"
 secondaryBackgroundColor = "#F3E5D2"
 textColor = "#402A23"
 font = "sans serif"
+
+[client]
+# Oculta el botón "Deploy" y el menú de desarrollador en la demo
+toolbarMode = "minimal"

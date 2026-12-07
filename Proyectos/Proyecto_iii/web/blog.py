@@ -89,7 +89,7 @@ def mostrar_blog_inicio():
     with centro:
         if st.button(
             "Descubrir el blog",
-            use_container_width=True,
+            width="stretch",
             key="abrir_blog_inicio"
         ):
             cambiar_pagina("blog")

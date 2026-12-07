@@ -182,7 +182,7 @@ def mostrar_resultados():
                     if st.button(
                         "Descubrir este rincón →",
                         key=f"resultado_ficha_{posicion}_{item_id}",
-                        use_container_width=True,
+                        width="stretch",
                         type="primary"
                     ):
 

@@ -5,19 +5,28 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from starter.rutas import ruta_dataset
+from web.cliente_api import ClienteAPI
 
 
 RAIZ = Path(__file__).resolve().parents[2]
 
 
+@st.cache_data(ttl=600, show_spinner="Cargando cafeterías desde la API...")
+def pedir_catalogo_api():
+    """Pide el catálogo a la API. Devuelve (DataFrame, error)."""
+
+    datos, error = ClienteAPI().obtener_catalogo()
+
+    if error:
+        return None, error
+
+    return pd.DataFrame(datos["cafes"]), None
+
+
 @st.cache_data
-def cargar_catalogo():
-    """Carga las cafeterías únicas del dataset."""
-
-    ruta = RAIZ / "data" / "cafeterias_limpias.csv"
-
-    if not ruta.exists():
-        ruta = RAIZ / "data" / "cafeterias_muestra.csv"
+def cargar_catalogo_local():
+    """Plan B: leer el CSV directamente si la API no responde."""
 
     columnas = [
         "itemId",
@@ -29,18 +38,30 @@ def cargar_catalogo():
     ]
 
     df = pd.read_csv(
-        ruta,
+        ruta_dataset(),
         usecols=columnas,
         dtype={"itemId": str}
     )
 
-    # Una sola ficha por cafetería
-    df = df.drop_duplicates("itemId")
-
-    # Eliminamos registros sin nombre
-    df = df.dropna(subset=["name"])
+    df = df.drop_duplicates("itemId").dropna(subset=["name"])
 
     return df.sort_values("name").reset_index(drop=True)
+
+
+def cargar_catalogo():
+    """Catálogo de cafeterías: primero la API y, si falla, el CSV."""
+
+    df, error = pedir_catalogo_api()
+
+    if df is not None and not df.empty:
+        return df.sort_values("name").reset_index(drop=True)
+
+    st.caption(
+        f"⚠️ No se ha podido usar la API ({error}). "
+        "Mostrando los datos leídos directamente del CSV."
+    )
+
+    return cargar_catalogo_local()
 
 
 def formatear_valoracion(valor):
@@ -91,7 +112,7 @@ def mostrar_tarjeta(cafe):
         if st.button(
             "Ver ficha técnica →",
             key=f"catalogo_{item_id}",
-            use_container_width=True,
+            width="stretch",
             type="primary"
         ):
             st.query_params["pagina"] = "ficha"

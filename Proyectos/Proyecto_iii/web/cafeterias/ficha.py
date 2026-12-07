@@ -1,7 +1,8 @@
 """Ficha técnica individual de las cafeterías de COFI.
 
 La portada utiliza una ilustración generada por IA, no una foto del local.
-Las reseñas y estadísticas proceden del CSV de Proyecto II.
+Las reseñas y estadísticas se piden a la API (GET /cafes/<id>); si la API
+no responde, se leen del CSV como plan B.
 """
 
 import base64
@@ -10,17 +11,67 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from starter.rutas import ruta_dataset
+from web.cliente_api import ClienteAPI
 
 
 RAIZ = Path(__file__).resolve().parents[2]
 
 
+@st.cache_data(ttl=600, show_spinner="Cargando la ficha desde la API...")
+def pedir_ficha_api(item_id):
+    """Pide la ficha a la API (GET /cafes/<id>). Devuelve (ficha, error)."""
+
+    return ClienteAPI().obtener_cafe(item_id)
+
+
+def ficha_local(item_id):
+    """Plan B: construir la ficha desde el CSV si la API no responde."""
+
+    datos = cargar_datos()
+    reviews = datos[datos["itemId"] == str(item_id)]
+
+    if reviews.empty:
+        return None
+
+    numero, media = obtener_estadisticas(reviews)
+
+    return {
+        "cafe": reviews.iloc[0].to_dict(),
+        "stats": {
+            "reviews": int(numero),
+            "media": None if pd.isna(media) else float(media),
+        },
+        "reviews": [
+            {"rating": valorar(r["rating_review"]), "texto": r["texto_review"]}
+            for r in obtener_resenas(reviews)
+        ],
+    }
+
+
+def cargar_ficha(item_id):
+    """Ficha de una cafetería: primero la API y, si falla, el CSV."""
+
+    ficha, error = pedir_ficha_api(str(item_id))
+
+    if ficha is not None:
+        return ficha
+
+    if error and "no encontrada" in error.lower():
+        return None
+
+    st.caption(
+        f"⚠️ No se ha podido usar la API ({error}). "
+        "Mostrando los datos leídos directamente del CSV."
+    )
+
+    return ficha_local(item_id)
+
+
 @st.cache_data
 def cargar_datos():
-    """Carga los datos de las cafeterías y sus reseñas."""
-    ruta = RAIZ / "data" / "cafeterias_limpias.csv"
-    if not ruta.exists():
-        ruta = RAIZ / "data" / "cafeterias_muestra.csv"
+    """Carga los datos de las cafeterías y sus reseñas (solo plan B)."""
+    ruta = ruta_dataset()
 
     columnas = [
         "itemId", "name", "city", "priceInterval",
@@ -80,11 +131,11 @@ def obtener_estadisticas(reviews):
     return numero, media
 
 
-def mostrar_portada(cafe, reviews):
+def mostrar_portada(cafe, stats):
     """Muestra una sola imagen ilustrativa, nombre y valoración."""
     nombre = limpiar(cafe["name"])
     ciudad = limpiar(cafe["city"])
-    numero, _ = obtener_estadisticas(reviews)
+    numero = stats["reviews"]
     valoracion = formato_valoracion(cafe["rating_cafeteria"])
     foto = foto_generada()
 
@@ -141,9 +192,9 @@ def mostrar_informacion(cafe):
     """)
 
 
-def mostrar_estadisticas(reviews):
-    numero, media = obtener_estadisticas(reviews)
-    media_texto = f"{media:.1f}/5" if pd.notna(media) else "No disponible"
+def mostrar_estadisticas(stats):
+    numero, media = stats["reviews"], stats["media"]
+    media_texto = f"{media:.1f}/5" if media is not None else "No disponible"
 
     st.html(f"""
     <section class="cofi-ficha-seccion">
@@ -163,9 +214,8 @@ def mostrar_estadisticas(reviews):
     """)
 
 
-def mostrar_dos_resenas(reviews):
-    """Muestra dos fragmentos de opiniones reales del CSV."""
-    resenas = obtener_resenas(reviews)
+def mostrar_dos_resenas(resenas):
+    """Muestra dos fragmentos de opiniones reales del dataset."""
     st.html("""
     <section class="cofi-ficha-seccion">
         <h2>Lo que dicen nuestros coffee lovers</h2>
@@ -178,11 +228,11 @@ def mostrar_dos_resenas(reviews):
 
     columnas = st.columns(2, gap="medium")
     for columna, resena in zip(columnas, resenas):
-        texto = str(resena["texto_review"]).strip()
+        texto = str(resena["texto"]).strip()
         if len(texto) > 280:
             texto = texto[:280].rsplit(" ", 1)[0] + "..."
         texto = html.escape(texto)
-        puntuacion = formato_valoracion(resena["rating_review"])
+        puntuacion = formato_valoracion(resena["rating"])
         with columna:
             st.html(f"""
             <div class="cofi-ficha-resena">
@@ -215,7 +265,7 @@ def mostrar_ubicacion(cafe):
     """)
     url = cafe.get("url_cafeteria")
     if isinstance(url, str) and url.startswith("https://www.tripadvisor.com/"):
-        st.link_button("Ver cafetería en TripAdvisor ↗", url, use_container_width=True)
+        st.link_button("Ver cafetería en TripAdvisor ↗", url, width="stretch")
 
 
 def mostrar_registro():
@@ -237,7 +287,7 @@ def mostrar_registro():
     with st.form("cofi_registro_ficha"):
         nombre = st.text_input("Tu nombre", placeholder="Introduce tu nombre")
         registrar = st.form_submit_button(
-            "Registrarme gratis", type="primary", use_container_width=True
+            "Registrarme gratis", type="primary", width="stretch"
         )
     if registrar:
         if nombre.strip():
@@ -268,7 +318,7 @@ def mostrar_votacion(item_id, registrado):
         ambiente = st.slider("Ambiente", 1, 10, 7)
         servicio = st.slider("Servicio", 1, 10, 7)
         enviar = st.form_submit_button(
-            "Guardar mi valoración", type="primary", use_container_width=True
+            "Guardar mi valoración", type="primary", width="stretch"
         )
     if enviar:
         if "cofi_votos_demo" not in st.session_state:
@@ -281,27 +331,27 @@ def mostrar_votacion(item_id, registrado):
 
 def mostrar_ficha(item_id):
     """Construye una ficha completa con una foto IA y dos reseñas reales."""
-    datos = cargar_datos()
-    reviews = datos[datos["itemId"] == str(item_id)]
-    if reviews.empty:
+    ficha = cargar_ficha(item_id)
+    if not ficha:
         st.warning("No hemos encontrado esta cafetería.")
         return
 
-    cafe = reviews.iloc[0]
+    cafe = ficha["cafe"]
+    stats = ficha["stats"]
     with st.container(key="cofi_pagina_ficha"):
         if st.button("← Volver a cafeterías"):
             st.query_params.clear()
             st.query_params["pagina"] = "explorar"
             st.rerun()
 
-        mostrar_portada(cafe, reviews)
+        mostrar_portada(cafe, stats)
         izquierda, derecha = st.columns([1.65, 1], gap="large")
         with izquierda:
             mostrar_informacion(cafe)
-            mostrar_estadisticas(reviews)
+            mostrar_estadisticas(stats)
         with derecha:
             mostrar_ubicacion(cafe)
 
-        mostrar_dos_resenas(reviews)
+        mostrar_dos_resenas(ficha["reviews"])
         registrado = mostrar_registro()
         mostrar_votacion(item_id, registrado)

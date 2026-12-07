@@ -227,7 +227,7 @@ def mostrar_buscador(modo):
                 buscar = st.form_submit_button(
                     "Encontrar mi cafetería",
                     type="primary",
-                    use_container_width=True
+                    width="stretch"
                 )
 
     if buscar:
@@ -300,7 +300,7 @@ def mostrar_acceso_catalogo():
             "☕ Ver todas las cafeterías",
             key="ver_todas_cafeterias",
             type="primary",
-            use_container_width=True
+            width="stretch"
         ):
             st.query_params["pagina"] = "catalogo"
             st.rerun()

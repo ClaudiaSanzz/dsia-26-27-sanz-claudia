@@ -74,7 +74,7 @@ def mostrar_portada():
         if st.button(
             "Explorar cafeterías",
             type="primary",
-            use_container_width=True
+            width="stretch"
         ):
             cambiar_pagina("explorar")
 

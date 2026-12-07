@@ -384,7 +384,7 @@ def mostrar_actividades(modo, plan):
                     f"{icono}  {opcion}",
                     key=f"actividad_{modo}_{indice}",
                     type=tipo,
-                    use_container_width=True
+                    width="stretch"
                 ):
 
                     st.session_state[clave] = opcion
@@ -402,7 +402,7 @@ def mostrar_actividades(modo, plan):
                 key="match_siguiente_1",
                 type="primary",
                 disabled=not actividad,
-                use_container_width=True
+                width="stretch"
             ):
 
                 st.session_state["match_paso"] = 2
@@ -450,7 +450,7 @@ def mostrar_prioridades(modo, plan):
                     etiqueta,
                     key=f"prioridad_{modo}_{indice}",
                     type=tipo,
-                    use_container_width=True
+                    width="stretch"
                 ):
 
                     nuevas = seleccionadas.copy()
@@ -473,7 +473,7 @@ def mostrar_prioridades(modo, plan):
             if st.button(
                 "← Anterior",
                 key="match_anterior_2",
-                use_container_width=True
+                width="stretch"
             ):
 
                 st.session_state["match_paso"] = 1
@@ -486,7 +486,7 @@ def mostrar_prioridades(modo, plan):
                 "Continuar →",
                 key="match_siguiente_2",
                 type="primary",
-                use_container_width=True
+                width="stretch"
             ):
 
                 st.session_state["match_paso"] = 3
@@ -583,7 +583,7 @@ def mostrar_detalles(modo, plan):
             if st.button(
                 "← Anterior",
                 key="match_anterior_3",
-                use_container_width=True
+                width="stretch"
             ):
 
                 st.session_state["match_paso"] = 2
@@ -596,7 +596,7 @@ def mostrar_detalles(modo, plan):
                 "✦ Encontrar mi rincón ideal",
                 key="match_encontrar",
                 type="primary",
-                use_container_width=True
+                width="stretch"
             )
 
     if buscar:
