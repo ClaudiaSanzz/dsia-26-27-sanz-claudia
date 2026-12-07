@@ -1,0 +1,42 @@
+# Blueprint de Render con los dos servicios de COFI (plan Free).
+# Es el mismo montaje que probé a mano desde el panel de Render.
+# Con el plan Free (512 MB de RAM) la API se queda sin memoria al cargar
+# el dataset completo; ver la sección "Despliegue" del README.
+#
+# Si el proyecto está en una subcarpeta del repositorio, descomenta
+# rootDir en los dos servicios y pon el nombre de la carpeta.
+services:
+  - type: web
+    name: cofi-api
+    runtime: python
+    plan: free
+    rootDir: Proyectos/Proyecto_iii
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn api:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 180
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: MODO_IA
+        value: mock
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NVIDIA_MODEL
+        value: nvidia/nemotron-3.5-super-vl-120b-a12b
+      # Para que quepa en 512 MB se puede usar la muestra de 300 reseñas
+      # - key: CAFES_DATA_PATH
+      #   value: data/cafeterias_muestra.csv
+
+  - type: web
+    name: cofi-dashboard
+    runtime: python
+    plan: free
+    rootDir: Proyectos/Proyecto_iii
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run dashboard.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: API_URL
+        # URL pública de la API (la da Render al crear cofi-api)
+        value: https://cofi-api.onrender.com

@@ -1,0 +1,41 @@
+# Levanta la API y el dashboard con un solo comando:
+#   docker compose up --build
+# API:       http://localhost:8000/health
+# Dashboard: http://localhost:8501
+services:
+  api:
+    build: .
+    image: cofi:latest
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8000"
+      MODO_IA: ${MODO_IA:-mock}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  dashboard:
+    image: cofi:latest
+    depends_on:
+      api:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Dentro de la red de Docker la API se llama "api", no localhost
+      API_URL: http://api:8000
+    command: >
+      streamlit run dashboard.py
+      --server.port 8501
+      --server.address 0.0.0.0
+      --server.headless true
+    ports:
+      - "8501:8501"
