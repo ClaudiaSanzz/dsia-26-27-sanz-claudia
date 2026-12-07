@@ -7,12 +7,14 @@ from pathlib import Path
 import pandas as pd
 import requests
 from dotenv import load_dotenv
+from starter.rutas import ruta_dataset
 
 
 RAIZ = Path(__file__).resolve().parents[1]
 
-# El .env está en la raíz del repositorio
-load_dotenv(RAIZ.parents[1] / ".env")
+# Primero el .env del proyecto y, si no, el de la raíz del repositorio
+load_dotenv(RAIZ / ".env")
+load_dotenv(RAIZ.parent / ".env")
 
 DATOS = RAIZ / "data"
 
@@ -36,10 +38,7 @@ def normalizar(texto):
 def cargar_cafeterias():
     """Carga las cafeterías únicas del dataset."""
 
-    ruta = DATOS / "cafeterias_limpias.csv"
-
-    if not ruta.exists():
-        ruta = DATOS / "cafeterias_muestra.csv"
+    ruta = ruta_dataset(usar_variable=False)
 
     df = pd.read_csv(
         ruta,

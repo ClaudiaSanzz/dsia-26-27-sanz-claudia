@@ -24,7 +24,9 @@ def test_ai_mock():
         "El ambiente era agradable"
     )
 
-    assert result["ambiente"] == "no_mencionado"
+    # El mock detecta el ambiente por palabras clave
+    assert result["ambiente"] == "positivo"
+    assert result["precio"] == "no_mencionado"
 
 
 def test_pipeline(monkeypatch, tmp_path):
@@ -79,7 +81,10 @@ def test_pipeline(monkeypatch, tmp_path):
         "positivo", "positivo"
     ]
 
-    # Comprobamos las características simuladas
-    assert (
-        results["ambiente"] == "no_mencionado"
-    ).all()
+    # Comprobamos las características simuladas:
+    # "El café estaba muy bueno" no habla del ambiente,
+    # "El ambiente era agradable" sí
+    assert results["ambiente"].tolist() == [
+        "no_mencionado", "positivo"
+    ]
+    assert results["bebidas"].tolist()[0] == "positivo"

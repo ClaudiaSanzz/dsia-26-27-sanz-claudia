@@ -1,3 +1,4 @@
+import re
 import json
 import os
 
@@ -6,7 +7,12 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 
-load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+# Buscamos el .env en la carpeta del proyecto y, si no, en la raíz del
+# repositorio (donde lo tenía antes). load_dotenv no pisa variables que
+# ya existan en el entorno, así que en Docker/Render mandan las del servicio.
+_RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
+load_dotenv(_RAIZ_PROYECTO / ".env")
+load_dotenv(_RAIZ_PROYECTO.parent / ".env")
 
 
 class AIClient:
@@ -107,10 +113,7 @@ class AIClient:
         ]
 
         if self.mode == "mock":
-            return {
-                feature: "no_mencionado"
-                for feature in features
-            }
+            return analisis_mock(text, features)
 
         prompt = f"""
         Analiza esta reseña de una cafetería.
@@ -681,6 +684,115 @@ class AIClient:
         )
 
 
+# ---------------------------------------------------------------------------
+# Mock del análisis de reseñas
+#
+# Al principio el mock devolvía "no_mencionado" para todo, pero en la demo
+# quedaba muy pobre. Ahora hace un análisis sencillo por palabras clave: busca
+# si la reseña habla de cada característica y mira las palabras de alrededor
+# para decidir si es positivo, negativo o neutro. No es tan bueno como el LLM,
+# pero sigue el mismo formato de salida, es determinista (bueno para tests) y
+# no gasta llamadas a la API.
+# ---------------------------------------------------------------------------
+
+PALABRAS_CARACTERISTICA = {
+    "ruido": ["ruido", "ruidoso", "ruidosa", "tranquil", "silencio",
+              "música alta", "musica alta", "jaleo", "noise", "quiet"],
+    "ambiente": ["ambiente", "decoración", "decoracion", "acogedor",
+                 "acogedora", "bonito", "bonita", "precioso", "preciosa",
+                 "atmósfera", "atmosfera", "local", "atmosphere"],
+    "bebidas": ["café", "cafe", "té ", "matcha", "latte", "capuchino",
+                "cappuccino", "chocolate", "zumo", "bebida", "coffee"],
+    "comida": ["comida", "tostada", "tarta", "bizcocho", "brunch",
+               "desayuno", "croissant", "sandwich", "postre", "huevos",
+               "food", "cake"],
+    "precio": ["precio", "caro", "cara", "barato", "barata", "económico",
+               "economico", "calidad-precio", "€", "price", "expensive"],
+    "comodidad": ["cómod", "comod", "sofá", "sofa", "silla", "mesa",
+                  "espacio", "enchufe", "wifi", "wi-fi", "portátil",
+                  "portatil", "comfortable"],
+    "atencion": ["personal", "camarero", "camarera", "servicio",
+                 "atención", "atencion", "amable", "trato", "atento",
+                 "atenta", "staff", "service"],
+}
+
+PALABRAS_POSITIVAS = [
+    "bueno", "buena", "buenísim", "buenisim", "rico", "rica", "riquísim",
+    "excelente", "genial", "perfect", "agradable", "amable", "encant",
+    "maravill", "estupend", "fantástic", "fantastic", "recomend",
+    "acogedor", "tranquil", "cómod", "comod", "atento", "atenta",
+    "barato", "barata", "económic", "economic", "bonit", "precios",
+    "great", "good", "nice", "lovely", "delicious", "friendly",
+]
+
+PALABRAS_NEGATIVAS = [
+    "malo", "mala", "horrible", "fatal", "lento", "lenta", "frío", "frio",
+    "caro", "cara ", "carísim", "carisim", "sucio", "sucia", "ruidos",
+    "borde", "desagradable", "decepcion", "decepción", "incómod",
+    "incomod", "pésim", "pesim", "mucho ruido", "regular",
+    "bad", "rude", "slow", "dirty", "expensive", "noisy",
+]
+
+# Con \b para que "bueno" no cuente como "no"
+NEGADORES = re.compile(r"\b(no|nada|nunca|ni)\b")
+
+
+def _polaridad(fragmento):
+    """Devuelve positivo, negativo o neutro para un trozo de texto."""
+
+    positivas = sum(p in fragmento for p in PALABRAS_POSITIVAS)
+    negativas = sum(n in fragmento for n in PALABRAS_NEGATIVAS)
+
+    # "no estaba bueno" -> le damos la vuelta
+    if NEGADORES.search(fragmento):
+        positivas, negativas = negativas, positivas
+
+    if positivas > negativas:
+        return "positivo"
+
+    if negativas > positivas:
+        return "negativo"
+
+    return "neutro"
+
+
+def analisis_mock(texto, features):
+    """Análisis por palabras clave con el mismo formato que el LLM."""
+
+    texto = " " + str(texto).lower() + " "
+
+    # Partimos la reseña en frases para no mezclar opiniones
+    frases = [f for f in re.split(r"[.,;!?\n]| pero | aunque ", texto) if f.strip()]
+
+    resultado = {}
+
+    for feature in features:
+        claves = PALABRAS_CARACTERISTICA.get(feature, [])
+        relevantes = [
+            f for f in frases if any(clave in f for clave in claves)
+        ]
+
+        if not relevantes:
+            resultado[feature] = "no_mencionado"
+            continue
+
+        votos = [_polaridad(" " + f + " ") for f in relevantes]
+
+        if votos.count("negativo") > votos.count("positivo"):
+            resultado[feature] = "negativo"
+        elif votos.count("positivo") > 0:
+            resultado[feature] = "positivo"
+        else:
+            resultado[feature] = "neutro"
+
+    # Caso especial: "mucho ruido" es negativo aunque la frase tenga
+    # otras palabras positivas
+    if "mucho ruido" in texto or "muy ruidos" in texto:
+        resultado["ruido"] = "negativo"
+
+    return resultado
+
+
 def main():
     # Probamos las funcionalidades sin llamar a NVIDIA
     ai = AIClient(mode="mock")
@@ -707,3 +819,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

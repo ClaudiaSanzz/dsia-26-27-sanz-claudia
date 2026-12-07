@@ -221,3 +221,27 @@ def test_evaluate_candidates_empty():
 
     assert ai.evaluate_candidates([], []) == {}
 
+
+
+def test_mock_analisis_palabras_clave():
+    # El mock detecta características y su polaridad por palabras clave
+    ai = AIClient("mock")
+
+    result = ai.analyze_review(
+        "El café estaba buenísimo y el personal muy amable, "
+        "aunque había mucho ruido."
+    )
+
+    assert result["bebidas"] == "positivo"
+    assert result["atencion"] == "positivo"
+    assert result["ruido"] == "negativo"
+    assert result["precio"] == "no_mencionado"
+
+
+def test_mock_analisis_negacion():
+    # "no estaba bueno" tiene que salir negativo
+    ai = AIClient("mock")
+
+    result = ai.analyze_review("El café no estaba bueno")
+
+    assert result["bebidas"] == "negativo"
