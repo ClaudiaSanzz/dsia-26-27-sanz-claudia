@@ -4,7 +4,7 @@ Proyecto III (Desarrollo End-to-End) del Máster en Inteligencia Artificial Apli
 
 COFI es un sistema de recomendación de cafeterías de Madrid. Le dices qué plan tienes (estudiar, quedar con amigos, tomar un brunch, descubrir algo diferente) o lo escribes con tus palabras, y te devuelve las cafeterías que mejor encajan, con una explicación basada en reseñas reales. Detrás hay un modelo de scikit-learn, un buscador de reseñas con TF-IDF, IA generativa (NVIDIA) para interpretar peticiones y explicar resultados, una API en Flask y una web en Streamlit que consume esa API.
 
-**URL de despliegue:** (pendiente)
+**URL de despliegue:** <https://cofi-web.onrender.com>
 
 Índice:
 
@@ -68,7 +68,7 @@ Además añadí varias cosas que no pedía el guion pero que me apetecía tener 
 | Tests y CI | `tests/` (68 tests con pytest) y `.github/workflows/ci.yml` |
 | Dashboard (producto y operación) | `dashboard.py` + `web/`; la página **Estado** muestra `/health`, `/metrics` y logs |
 | Evidencia de que el dashboard consume el backend real | Todas las páginas con datos llaman a la API; capturas y explicación en la sección 15 |
-| Despliegue o empaquetado verificable | Render en plan Free (sección 14, URL pendiente) + `Dockerfile`, `docker-compose.yml` y `render.yaml` |
+| Despliegue o empaquetado verificable | Render en plan Free (sección 14, <https://cofi-web.onrender.com>) + `Dockerfile`, `docker-compose.yml` y `render.yaml` |
 | Política de uso de IA | `AI_USAGE.md` |
 
 ---
@@ -665,9 +665,12 @@ La API corre con gunicorn, **1 worker y 4 hilos**: con más workers cada uno car
 
 ## 14. Despliegue en Render
 
-**URL de despliegue:** (pendiente)
+**URL de despliegue:** <https://cofi-web.onrender.com>
 
-**Resumen:** el primer intento en Render con el plan gratuito no aguantaba por memoria y la web daba error 500. En un segundo intento optimicé la carga del dataset y el buscador, y medido en local el pico de la API bajó de 640 a 390 MB, por debajo de los 512 MB del plan Free (ver "Segundo intento" más abajo). Cuento los dos, porque el primero me sirvió para entender qué fallaba. Además, sigue estando empaquetado con Docker (sección 13).
+- **Web (Streamlit):** <https://cofi-web.onrender.com>
+- **API (Flask):** <https://cofi-api-8r2m.onrender.com> (por ejemplo <https://cofi-api-8r2m.onrender.com/health>)
+
+**Resumen:** el primer intento en Render con el plan gratuito no aguantaba por memoria y la web daba error 500. En un segundo intento optimicé la carga del dataset y el buscador, medido en local el pico de la API bajó de 640 a 390 MB, por debajo de los 512 MB del plan Free, y ya está desplegado y funcionando (ver "Segundo intento" más abajo). Cuento los dos, porque el primero me sirvió para entender qué fallaba. Además, sigue estando empaquetado con Docker (sección 13).
 
 ### Primer intento: cómo lo monté en Render
 
@@ -740,13 +743,22 @@ Solo con las columnas no llegaba (el pico seguía en 539 MB, por encima de 512),
 
 1. Subir los cambios a GitHub (`main`).
 2. En Render: **New → Blueprint**, elegir el repositorio y Render lee `Proyectos/Proyecto_iii/render.yaml`, que crea los dos servicios (`cofi-api` y `cofi-dashboard`) en plan Free con `rootDir: Proyectos/Proyecto_iii`.
-3. La API: build `pip install -r requirements.txt`, arranque `gunicorn api:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 180`, health check en `/health`, y las variables `MODO_IA=mock` y `MALLOC_ARENA_MAX=2` (y `NVIDIA_API_KEY` como secreto si se quiere el modo real).
-4. El dashboard: arranque `streamlit run dashboard.py --server.port $PORT --server.address 0.0.0.0 --server.headless true` y `API_URL` con la URL pública de la API. En `render.yaml` está puesta `https://cofi-api.onrender.com`, pero si ese nombre ya está cogido Render le añade un sufijo, así que hay que comprobarla en el panel y cambiarla si hace falta.
+3. La API: build `pip install -r requirements.txt`, arranque `gunicorn api:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 180`, health check en `/health`, y las variables `MODO_IA` (en `render.yaml` viene `mock`; en mi despliegue la cambié a `real`, ver abajo), `MALLOC_ARENA_MAX=2` y `NVIDIA_API_KEY` como secreto.
+4. El dashboard: arranque `streamlit run dashboard.py --server.port $PORT --server.address 0.0.0.0 --server.headless true` y `API_URL` con la URL pública de la API. En `render.yaml` está puesta `https://cofi-api.onrender.com`, pero si ese nombre ya está cogido Render le añade un sufijo, así que hay que comprobarla en el panel y cambiarla si hace falta. A mí me pasó: la API quedó en `https://cofi-api-8r2m.onrender.com` y tuve que poner esa en `API_URL`.
 5. Comprobar en **Logs** y **Metrics** de la API que tras usar la web la memoria se queda por debajo de 512 MB.
 
-Ojo con que en el plan Free el servicio se duerme tras 15 minutos sin tráfico: la primera petición después tarda en despertar y además carga el dataset, por eso el cliente del dashboard espera hasta 120 s en `/recommend`.
+**Cómo está configurado ahora.** En Render la API funciona con **`MODO_IA=real`**, es decir, llamando de verdad a NVIDIA. La clave `NVIDIA_API_KEY` la guardé como secreto en el panel de Render (en *Environment*), nunca en el repositorio: en `render.yaml` va con `sync: false`, que significa que Render la pide a mano y no la lee del fichero. Si en algún momento me quedo sin créditos o quiero enseñarlo sin depender de NVIDIA, basta con cambiar `MODO_IA` a `mock` en *Environment* del servicio de la API; Render lo redespliega solo y no hay que tocar código.
 
-**URL de despliegue:** (pendiente)
+**Ojo con el plan gratuito:** los servicios se duermen tras unos 15 minutos sin uso. La primera visita después tarda alrededor de **un minuto** en despertarlos, y la primera recomendación unos **18 segundos**, porque es cuando la API carga el dataset y calcula los perfiles y el TF-IDF (después ya va rápido). Por eso el cliente del dashboard espera hasta 120 s en `/recommend`. Si al abrir la web parece que no responde, es eso: hay que esperar un poco.
+
+**Lo que comprobé en Render.** Una vez desplegado repetí las mismas pruebas que en local, pero contra las URLs públicas:
+
+- `GET /health` responde ok.
+- La recomendación por modo y la búsqueda libre (`POST /recommend`), el catálogo (`GET /cafes`), la ficha de una cafetería (`GET /cafes/<id>`) y el análisis de una reseña (`POST /analyze`) devuelven 200, tanto llamando a la API directamente como usándolos desde la web.
+- En `/metrics` aparecían **0 errores 5xx** después de usar todo.
+- En los eventos de Render **no hubo ningún reinicio por memoria**, que era justo lo que fallaba en el primer intento.
+
+**URL de despliegue:** <https://cofi-web.onrender.com> (API: <https://cofi-api-8r2m.onrender.com>)
 
 ---
 
