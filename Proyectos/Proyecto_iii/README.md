@@ -4,6 +4,8 @@ Proyecto III (Desarrollo End-to-End) del Máster en Inteligencia Artificial Apli
 
 COFI es un sistema de recomendación de cafeterías de Madrid. Le dices qué plan tienes (estudiar, quedar con amigos, tomar un brunch, descubrir algo diferente) o lo escribes con tus palabras, y te devuelve las cafeterías que mejor encajan, con una explicación basada en reseñas reales. Detrás hay un modelo de scikit-learn, un buscador de reseñas con TF-IDF, IA generativa (NVIDIA) para interpretar peticiones y explicar resultados, una API en Flask y una web en Streamlit que consume esa API.
 
+**URL de despliegue:** (pendiente)
+
 Índice:
 
 1. [De dónde viene: continuidad con el Proyecto II](#1-de-dónde-viene-continuidad-con-el-proyecto-ii)
@@ -19,7 +21,7 @@ COFI es un sistema de recomendación de cafeterías de Madrid. Le dices qué pla
 11. [Instalación y uso](#11-instalación-y-uso)
 12. [Tests y CI](#12-tests-y-ci)
 13. [Docker](#13-docker)
-14. [Despliegue: lo que intenté en Render](#14-despliegue-lo-que-intenté-en-render)
+14. [Despliegue en Render](#14-despliegue-en-render)
 15. [Capturas: evidencia de que la web usa la API](#15-capturas-evidencia-de-que-la-web-usa-la-api)
 16. [Guion de la demo (5-7 minutos)](#16-guion-de-la-demo-5-7-minutos)
 17. [Limitaciones y posibles mejoras](#17-limitaciones-y-posibles-mejoras)
@@ -63,10 +65,10 @@ Además añadí varias cosas que no pedía el guion pero que me apetecía tener 
 | Arquitectura modular y README | `starter/` (lógica), `app/routers/` (API), `web/` (interfaz), este README |
 | Procesamiento de datos real | `starter/loader.py`, `validator.py`, `data_preparation.py`, `profiles.py` sobre 103.082 reseñas reales |
 | Modelo sklearn + IA generativa con mock | `starter/train.py`, `predict.py`, `ia_client.py` (`MODO_IA=mock/real`) |
-| Tests y CI | `tests/` (66 tests con pytest) y `.github/workflows/ci.yml` |
+| Tests y CI | `tests/` (68 tests con pytest) y `.github/workflows/ci.yml` |
 | Dashboard (producto y operación) | `dashboard.py` + `web/`; la página **Estado** muestra `/health`, `/metrics` y logs |
 | Evidencia de que el dashboard consume el backend real | Todas las páginas con datos llaman a la API; capturas y explicación en la sección 15 |
-| Despliegue o empaquetado verificable | Intento en Render (sección 14) + `Dockerfile`, `docker-compose.yml` y `render.yaml` |
+| Despliegue o empaquetado verificable | Render en plan Free (sección 14, URL pendiente) + `Dockerfile`, `docker-compose.yml` y `render.yaml` |
 | Política de uso de IA | `AI_USAGE.md` |
 
 ---
@@ -286,7 +288,7 @@ Toda la recomendación pasa por `POST /recommend`, que según lo que le llegue e
 | modo + preferencias + texto | `mock` | Ranking híbrido de COFI Match (`recommend_match`) |
 | modo + preferencias, sin texto | cualquiera | Recomendación por modo (`recommend`) |
 
-`RecommendationService` carga el CSV y calcula los perfiles **una sola vez** (la primera petición), y el buscador de reseñas también se crea bajo demanda.
+`RecommendationService` carga el CSV (solo las columnas que hacen falta, ver 4.2) y calcula los perfiles **una sola vez** (la primera petición), y el buscador de reseñas también se crea bajo demanda.
 
 ### 6.1. Recomendación por modo (`CafeRecommender.recommend`)
 
@@ -322,13 +324,33 @@ Ejemplo real con el dataset completo (`focus` + `quiet`, `work`): La Bicicleta C
 1. La IA interpreta la petición en 5 preferencias booleanas (`quiet`, `work`, `wifi`, `matcha`, `brunch`). En mock se hace buscando palabras clave.
 2. Amplío la consulta original con palabras asociadas a las preferencias activas (por ejemplo `work` añade "estudiar trabajar ordenador portátil").
 3. `ReviewSearch` vectoriza la consulta con el TF-IDF y calcula la **similitud coseno** con todas las reseñas.
-4. Me quedo con las reseñas con similitud > 0 y les paso el **clasificador de sentimiento**: solo cuentan las que el modelo predice como **positivas** (una reseña que dice "imposible estudiar aquí" se parece a "estudiar" pero no es una recomendación).
+4. Me quedo con las **3.000 reseñas más parecidas** con similitud > 0 y les paso el **clasificador de sentimiento**: solo cuentan las que el modelo predice como **positivas** (una reseña que dice "imposible estudiar aquí" se parece a "estudiar" pero no es una recomendación).
 5. Cojo como mucho las **3 reseñas más parecidas por cafetería** y exijo que la cafetería tenga al menos 5 reseñas en total.
-6. Puntuación suavizada para que una sola reseña muy parecida no dispare a una cafetería: `score = (k_rel · sim_media + 3 · sim_media_global) / (k_rel + 3)`.
+6. Puntuación suavizada para que una sola reseña muy parecida no dispare a una cafetería: `score = (k_rel · sim_media + 3 · sim_media_global) / (k_rel + 3)`, donde `sim_media_global` es la media de similitud de las reseñas que han quedado tras el paso 5.
 7. Combino relevancia y calidad: `final_score = 0,7 · (score / score_max) + 0,3 · score_base / 100`.
 8. Para cada una de las 5 mejores, la IA escribe una explicación a partir de la reseña real que mejor encaja.
 
 Los pesos 70/30 los elegí a ojo probando consultas; no los he optimizado con una evaluación formal. La puntuación final es un valor para ordenar, no una probabilidad.
+
+#### Cómo está hecho el buscador por dentro (y por qué lo cambié)
+
+Al principio `ReviewSearch` era muy directo: calculaba `cosine_similarity` contra todas las reseñas, copiaba el DataFrame entero de 103.000 reseñas para añadirle la columna de similitud, lo ordenaba entero, y pasaba por el modelo de sentimiento **todas** las reseñas con similitud > 0. Eso son decenas de miles en cada búsqueda (por ejemplo 47.258 para "tranquila para estudiar con enchufes"). Funcionaba, pero era lo que disparaba la memoria en Render (sección 14). Lo cambié así:
+
+- **Sin copias del DataFrame.** La similitud se queda en un array de numpy. Con `np.argpartition` saco las posiciones de las mejores reseñas sin ordenar todo, y solo con esas construyo un DataFrame pequeño. Si hay empates manda la posición en el CSV, para que el orden sea siempre el mismo.
+- **Coseno sin copiar la matriz.** El TF-IDF ya sale normalizado (norma L2), así que el coseno es simplemente el producto escalar. `cosine_similarity` volvía a normalizar y para eso copiaba la matriz entera en cada búsqueda.
+- **Sentimiento solo de las candidatas.** El modelo solo ve las 3.000 reseñas más parecidas (`CANDIDATOS_SENTIMIENTO` en `starter/review_search.py`), no todas.
+- **Libero lo temporal** (el vector de la consulta, el producto y el array de similitudes) en cuanto deja de hacer falta, y las reseñas totales por cafetería las calculo una sola vez al crear el buscador.
+
+**Las fórmulas y los pesos no cambian:** siguen siendo como mucho 3 reseñas por cafetería, un mínimo de 5 reseñas en total, el suavizado con k = 3 y el 70/30. Antes de tocar nada guardé el top-5 de cuatro búsquedas en modo libre y después lo comparé:
+
+| Búsqueda | Top-5 antes y después | ¿Cambia? |
+|---|---|---|
+| "tranquila para estudiar con enchufes" | Federal Cafe, La Bicicleta Cafe, La Ciudad Invisible, Little Big Cafe, Lolina Vintage Cafe | No |
+| "brunch con amigos" | Brunch Club Cafe, Zenith Brunch & Cocktails - Valverde, Bendita Locura Coffee & Dreams, Mur Cafe, Panela & Co | No |
+| "matcha y especialidad" | HanSo Cafe, Zenith Brunch & Cocktails - Valverde, El Perro de Pavlov, Mistura Ice Cream, Sweet Studio | No |
+| "terraza en Malasaña" | Vacaciones Cocktail Bar, Lolina Vintage Cafe, Pepe Botella, La Cocina de mi Vecina, Toma Cafe | No |
+
+Hay un matiz que vi al mirar el ranking interno de `rank_cafes`, antes de combinarlo con la valoración. Los scores suben un poco porque `sim_media_global` ahora se calcula solo con las 3.000 candidatas, que son las más parecidas, y sale más alta. A todas las cafeterías con 3 reseñas relevantes les sube lo mismo, así que entre ellas el orden no cambia. A las que tienen 1 o 2 les sube algo más. Por eso en "estudiar" Santa Gloria (2 reseñas relevantes) pasa del puesto 11 al 4 de ese ranking interno, pero el top-5 final sigue igual. En "matcha y especialidad", que solo tiene 442 reseñas con similitud > 0, sale exactamente igual, scores incluidos. Además va más rápido: "brunch con amigos" pasó de 2,3 s a 0,2 s.
 
 ### 6.3. Ranking híbrido de COFI Match (`recommend_match`)
 
@@ -584,6 +606,7 @@ python -m starter.ubicaciones_geoapify     # necesita GEOAPIFY_API_KEY
 | `COFI_DB_PATH` | Base de datos del club | `data/cofi.db` |
 | `API_URL` | URL de la API que usa el dashboard | `http://127.0.0.1:8000` |
 | `GEOAPIFY_API_KEY`, `COFI_USER_AGENT` | Scripts de ubicaciones | - |
+| `MALLOC_ARENA_MAX` | No es mía, es de glibc (Linux). Limita las "arenas" de memoria: con varios hilos de gunicorn, cada hilo puede crear la suya y quedarse con memoria que luego no devuelve. Con `2` el proceso ocupa menos. La pongo en `docker-compose.yml` y en `render.yaml`; en Windows no hace nada | Sin poner (glibc usa hasta 8 por núcleo) |
 
 ---
 
@@ -593,14 +616,14 @@ python -m starter.ubicaciones_geoapify     # necesita GEOAPIFY_API_KEY
 python -m pytest -q
 ```
 
-Último resultado: **66 passed** (en menos de 2 segundos). Ningún test llama a NVIDIA (se usa `MODO_IA=mock` o se sustituye la llamada con `monkeypatch`) y pasan también sin el CSV completo, solo con la muestra.
+Último resultado: **68 passed** (en unos 5 segundos). Ningún test llama a NVIDIA (se usa `MODO_IA=mock` o se sustituye la llamada con `monkeypatch`) y pasan también sin el CSV completo, solo con la muestra.
 
 | Fichero | Qué prueba |
 |---|---|
 | `test_api.py` | `/health` (ok y degradado), `/analyze` (ok, vacío, sin campo, caída de dependencia → 503), `/recommend` (ok, modo inválido, sin texto, caída → 503), `/metrics` (contadores y logs) |
 | `test_predict.py`, `test_pipeline.py` | Predicción de sentimiento y pipeline completo en mock sobre datos temporales |
 | `test_profiles.py` | Estadísticas y detección de características en perfiles |
-| `test_review_search.py` | Búsqueda, una reseña por cafetería, orden del ranking, exclusión de reseñas negativas, búsqueda por preferencias |
+| `test_review_search.py` | Búsqueda, una reseña por cafetería, orden del ranking, exclusión de reseñas negativas, búsqueda por preferencias. Desde la optimización también comprueba que el buscador con índices da lo mismo que `cosine_similarity` y ordenar todo, y que el modelo de sentimiento solo recibe las candidatas |
 | `test_recommender.py`, `test_recommendation_service.py` | Recomendación libre y ordenación del motor inteligente |
 | `test_ia_client.py` | Mock y real simulado: preferencias, expansión, evaluación, JSON inválido, errores de conexión, y el análisis por palabras clave del mock (incluida la negación) |
 | `test_rankings.py` | Carga de `rankings.json` y endpoints de rankings |
@@ -636,15 +659,17 @@ docker run -d --name dashboard --network cofi-net -p 8501:8501 -e API_URL=http:/
   streamlit run dashboard.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
 ```
 
-La API corre con gunicorn, **1 worker y 4 hilos**: con más workers cada uno cargaría su propia copia del dataset y del modelo. Ojo: la base de datos del club vive dentro del contenedor, así que lo que se registre se pierde al borrarlo (se podría montar un volumen y apuntar `COFI_DB_PATH` a él).
+La API corre con gunicorn, **1 worker y 4 hilos**: con más workers cada uno cargaría su propia copia del dataset y del modelo. En `docker-compose.yml` la API lleva además `MALLOC_ARENA_MAX=2`, igual que en Render (ver sección 11). Ojo: la base de datos del club vive dentro del contenedor, así que lo que se registre se pierde al borrarlo (se podría montar un volumen y apuntar `COFI_DB_PATH` a él).
 
 ---
 
-## 14. Despliegue: lo que intenté en Render
+## 14. Despliegue en Render
 
-**Resumen honesto: no hay URL pública.** Intenté desplegarlo en Render con el plan gratuito y no aguantaba por memoria, así que lo he dejado empaquetado con Docker y con instrucciones que se pueden comprobar (sección 13). Aun así cuento el proceso, porque lo hice entero y me sirvió para entender cómo funciona.
+**URL de despliegue:** (pendiente)
 
-### Cómo lo monté en Render
+**Resumen:** el primer intento en Render con el plan gratuito no aguantaba por memoria y la web daba error 500. En un segundo intento optimicé la carga del dataset y el buscador, y medido en local el pico de la API bajó de 640 a 390 MB, por debajo de los 512 MB del plan Free (ver "Segundo intento" más abajo). Cuento los dos, porque el primero me sirvió para entender qué fallaba. Además, sigue estando empaquetado con Docker (sección 13).
+
+### Primer intento: cómo lo monté en Render
 
 1. **Subir el proyecto a GitHub** con los modelos (`models/*.joblib`) y los datos que necesita la app.
 2. En el panel de Render: **New → Web Service** y **conectar el repositorio de GitHub** (hay que autorizar a Render a leer el repo).
@@ -665,7 +690,7 @@ La API corre con gunicorn, **1 worker y 4 hilos**: con más workers cada uno car
 
 Todo esto lo he dejado también en `render.yaml` (Blueprint), que describe los dos servicios con sus comandos, el health check y las variables, para poder recrearlo sin ir campo por campo.
 
-### Qué pasó
+### Primer intento: qué pasó
 
 El build terminaba bien y el servicio llegaba a arrancar, porque los modelos y el dataset se cargan bajo demanda y `/health` solo comprueba que existen los ficheros. El problema venía con la primera recomendación: en ese momento la API carga el CSV completo (unas 103.000 reseñas), calcula los perfiles con las expresiones regulares y vectoriza todas las reseñas con el TF-IDF. En la pestaña de eventos y en los logs de Render aparecía el aviso de que la instancia se había quedado sin memoria (*"Ran out of memory (used over 512MB)"*), Render reiniciaba el servicio, y desde el navegador lo que veía era un **error 500** (o que la API dejaba de responder mientras se reiniciaba). A eso hay que sumar que pandas, numpy, scikit-learn, Flask y el SDK de OpenAI ya ocupan bastante solo al importarse.
 
@@ -687,10 +712,41 @@ O sea, en cuanto se usa un poco la web se pasa de los 512 MB del plan Free.
 - **No cargar el dataset dos veces:** cuando moví el catálogo a la API (`/cafes`), hice que reutilizara el DataFrame del recomendador en vez de leer el CSV otra vez.
 - **Usar un dataset más pequeño** con `CAFES_DATA_PATH=data/cafeterias_muestra.csv`. Así sí cabría, pero el recomendador pasaría de 760 a 145 cafeterías y los resultados empeoran mucho, y no quería enseñar eso.
 - **Probar el despliegue antes de configurarlo todo:** lo que aprendí es que conviene mirar la memoria en local antes de elegir el plan. Ahora sé que con `docker stats` o con `/proc/<pid>/status` se ve enseguida si un servicio va a caber.
-- Cosas que no llegué a hacer y que serían el siguiente paso: precalcular los perfiles y la matriz TF-IDF y guardarlos en disco (y cargar solo las columnas necesarias del CSV, con tipos más pequeños), quitar dependencias que la API no necesita (Streamlit va en el mismo `requirements.txt` que la API) o separar los requirements de la API y del dashboard.
+- Cosas que no llegué a hacer y que serían el siguiente paso: precalcular los perfiles y la matriz TF-IDF y guardarlos en disco (y cargar solo las columnas necesarias del CSV, con tipos más pequeños; esto último sí lo hice en el segundo intento), quitar dependencias que la API no necesita (Streamlit va en el mismo `requirements.txt` que la API) o separar los requirements de la API y del dashboard.
 - La solución directa era pasar a un plan de pago con más memoria, pero **no quería pagar** por un proyecto de clase.
 
-Por eso lo he dejado **empaquetado con Docker** y con instrucciones que se pueden reproducir (`docker compose up --build` levanta la API y el dashboard conectados), que es la otra vía que permite el requisito 6. Por lo menos lo intenté, y entiendo qué habría que cambiar para que entrase en 512 MB.
+En ese momento lo dejé **empaquetado con Docker** y con instrucciones que se pueden reproducir (`docker compose up --build` levanta la API y el dashboard conectados), que es la otra vía que permite el requisito 6. Pero me quedé con la espina y volví a intentarlo.
+
+### Segundo intento: optimización y despliegue
+
+Esta vez, antes de tocar Render, medí bien dónde se iba la memoria. Una sorpresa: con pandas 3 el DataFrame entero solo ocupa unos 82 MB, así que el problema no eran tanto los datos como lo que hacía con ellos en cada petición. Hice tres cambios **sin quitar ninguna reseña** (siguen siendo las 103.082 y las 760 cafeterías):
+
+1. **Cargar solo las columnas necesarias** (12 de 16), con las repetidas como `category` (detalle en la sección 4.2).
+2. **Buscador sin copias** y sentimiento solo de las 3.000 reseñas más parecidas, sin cambiar fórmulas ni pesos y comprobando que el top-5 no cambia (sección 6.2).
+3. **`MALLOC_ARENA_MAX=2`** en el entorno de la API, para que glibc no fragmente la memoria entre los 4 hilos (sección 11).
+
+**Cómo lo medí.** Para que fuera lo más parecido a Render (Linux, gunicorn con 1 worker y 4 hilos), lo medí en Docker y no en Windows: construí la imagen, arranqué `MODO_IA=mock gunicorn api:app --workers 1 --threads 4 --timeout 180` y lancé con `curl` siempre la misma secuencia: `POST /recommend` en modo focus, `POST /recommend` en modo libre con texto, `GET /cafes`, `GET /cafes/4756767` y `POST /analyze`. Después de cada paso leía en `/proc/<pid>/status` del worker el `VmRSS` (lo que ocupa ahora) y el `VmHWM` (el pico máximo), porque Render mata el servicio en cuanto pasa de 512 MB, aunque sea un momento.
+
+| Momento | Primer intento | Solo columnas + categorías | Segundo intento (todo) |
+|---|---:|---:|---:|
+| Recién arrancado | 215 MB | 215 MB | 144 MB |
+| Tras la recomendación por modo (focus) | 380 MB (pico 453) | 332 MB (pico 408) | 260 MB (pico 337) |
+| Tras libre, catálogo, ficha y análisis | **610 MB (pico 640)** | 470 MB (pico 539) | **381 MB (pico 390)** |
+| Tras 16 recomendaciones más | - | - | 382 MB (pico 391) |
+
+Solo con las columnas no llegaba (el pico seguía en 539 MB, por encima de 512), y probando `MALLOC_ARENA_MAX=2` solo con eso bajaba a 532 MB, todavía demasiado. Lo que de verdad lo arregló fue el buscador. El arranque también baja (de 215 a 144 MB) porque ya no se importa `sklearn.metrics.pairwise`, que arrastra bastante de scipy. Al final queda un pico de 390 MB, con unos 120 MB de margen, y repitiendo peticiones la memoria se queda estable.
+
+**Pasos en Render** (los mismos de arriba, ahora con el Blueprint):
+
+1. Subir los cambios a GitHub (`main`).
+2. En Render: **New → Blueprint**, elegir el repositorio y Render lee `Proyectos/Proyecto_iii/render.yaml`, que crea los dos servicios (`cofi-api` y `cofi-dashboard`) en plan Free con `rootDir: Proyectos/Proyecto_iii`.
+3. La API: build `pip install -r requirements.txt`, arranque `gunicorn api:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 180`, health check en `/health`, y las variables `MODO_IA=mock` y `MALLOC_ARENA_MAX=2` (y `NVIDIA_API_KEY` como secreto si se quiere el modo real).
+4. El dashboard: arranque `streamlit run dashboard.py --server.port $PORT --server.address 0.0.0.0 --server.headless true` y `API_URL` con la URL pública de la API. En `render.yaml` está puesta `https://cofi-api.onrender.com`, pero si ese nombre ya está cogido Render le añade un sufijo, así que hay que comprobarla en el panel y cambiarla si hace falta.
+5. Comprobar en **Logs** y **Metrics** de la API que tras usar la web la memoria se queda por debajo de 512 MB.
+
+Ojo con que en el plan Free el servicio se duerme tras 15 minutos sin tráfico: la primera petición después tarda en despertar y además carga el dataset, por eso el cliente del dashboard espera hasta 120 s en `/recommend`.
+
+**URL de despliegue:** (pendiente)
 
 ---
 
@@ -730,7 +786,7 @@ Resto de páginas: [inicio](docs/capturas/01_inicio.png), [catálogo](docs/captu
 | 1:45 - 3:30 | **COFI Match** en la web: modo estudiar + texto libre → recomendaciones con explicación. Abrir la ficha de una de ellas |
 | 3:30 - 4:15 | Ranking y **Tu opinión** (analizar una reseña en directo) |
 | 4:15 - 5:15 | **Estado**: `/health`, métricas y logs; se ven las peticiones que acabo de hacer |
-| 5:15 - 6:15 | Tests y CI (66 tests, workflow de GitHub Actions), Docker y el intento en Render con el problema de memoria |
+| 5:15 - 6:15 | Tests y CI (68 tests, workflow de GitHub Actions), Docker y Render: el primer intento que se quedaba sin memoria y cómo lo bajé de 640 a 390 MB |
 | 6:15 - 7:00 | Limitaciones y qué mejoraría |
 
 Si algo falla en directo, las capturas de la sección 15 sirven de respaldo.
@@ -747,7 +803,7 @@ Si algo falla en directo, las capturas de la sección 15 sirven de respaldo.
 - **Ubicaciones:** solo hay 25 cafeterías geocodificadas y pendientes de revisar; todavía no hay mapa.
 - **Métricas en memoria:** `/metrics` se reinicia cada vez que se reinicia la API; en producción usaría Prometheus o similar.
 - **Club COFI:** SQLite vale para la demo, pero no para varios servidores. La ficha tiene además un registro de demostración que no está conectado al club.
-- **Memoria:** ver sección 14; precalcular perfiles y TF-IDF permitiría desplegar en un plan gratuito.
+- **Memoria:** después de optimizar la carga y el buscador cabe en Render Free con unos 120 MB de margen (sección 14), pero si el dataset creciera mucho habría que precalcular los perfiles y la matriz TF-IDF y guardarlos en disco.
 
 ---
 

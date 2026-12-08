@@ -1,10 +1,10 @@
-# Blueprint de Render con los dos servicios de COFI (plan Free).
+# Blueprint de Render con los dos servicios de COFI (plan Free, 512 MB).
 # Es el mismo montaje que probé a mano desde el panel de Render.
-# Con el plan Free (512 MB de RAM) la API se queda sin memoria al cargar
-# el dataset completo; ver la sección "Despliegue" del README.
+# Después de optimizar la carga del dataset y el buscador, la API cabe en
+# 512 MB con el dataset completo (ver la sección 14 del README).
 #
-# Si el proyecto está en una subcarpeta del repositorio, descomenta
-# rootDir en los dos servicios y pon el nombre de la carpeta.
+# El proyecto está en la subcarpeta Proyectos/Proyecto_iii del repo, por
+# eso los dos servicios llevan rootDir.
 services:
   - type: web
     name: cofi-api
@@ -19,11 +19,14 @@ services:
         value: "3.13.5"
       - key: MODO_IA
         value: mock
+      # Menos fragmentación de memoria con varios hilos (ver README)
+      - key: MALLOC_ARENA_MAX
+        value: "2"
       - key: NVIDIA_API_KEY
         sync: false
       - key: NVIDIA_MODEL
         value: nvidia/nemotron-3.5-super-vl-120b-a12b
-      # Para que quepa en 512 MB se puede usar la muestra de 300 reseñas
+      # Si algún día no cupiera, se puede usar la muestra de 300 reseñas
       # - key: CAFES_DATA_PATH
       #   value: data/cafeterias_muestra.csv
 
@@ -38,5 +41,7 @@ services:
       - key: PYTHON_VERSION
         value: "3.13.5"
       - key: API_URL
-        # URL pública de la API (la da Render al crear cofi-api)
+        # URL pública de la API (la da Render al crear cofi-api). Si el
+        # nombre ya está cogido, Render le añade un sufijo: comprobarla
+        # en el panel y cambiarla aquí
         value: https://cofi-api.onrender.com

@@ -51,7 +51,7 @@ Los dos modos tienen exactamente la misma interfaz (mismos métodos y mismo form
 
 - Pipeline completo con una reseña de cada una de las 760 cafeterías (`outputs/resultados_pipeline_mock.csv`).
 - Con la muestra de 300 reseñas, el pipeline procesó 145 cafeterías y el recomendador devolvió tres recomendaciones.
-- Instalación limpia desde GitHub en un entorno nuevo: el recomendador funcionó solo con los ficheros del repositorio y pasaron los tests (24 en el Proyecto II; ahora son 66).
+- Instalación limpia desde GitHub en un entorno nuevo: el recomendador funcionó solo con los ficheros del repositorio y pasaron los tests (24 en el Proyecto II; ahora son 68).
 
 **En real:**
 
@@ -114,12 +114,13 @@ Además, la imagen de portada de las fichas de cafetería es una ilustración ge
 No di nada por bueno sin probarlo:
 
 - **Ejecutando el código** cada vez: entrenamiento (`python -m starter.train`, comprobando que las métricas salían iguales), pipeline, recomendador por terminal, API con `curl` y la web contra la API encendida.
-- **Pasando los tests** con `python -m pytest` después de cada cambio (último resultado: 66 passed) y desde un clon limpio del repositorio. Cuando cambié el mock, un test antiguo del pipeline dejó de pasar porque esperaba `no_mencionado` en todo; lo revisé y actualicé el test a lo que tiene que salir ahora, en vez de tocar el código para que pasara.
+- **Pasando los tests** con `python -m pytest` después de cada cambio (último resultado: 68 passed) y desde un clon limpio del repositorio. Cuando cambié el mock, un test antiguo del pipeline dejó de pasar porque esperaba `no_mencionado` en todo; lo revisé y actualicé el test a lo que tiene que salir ahora, en vez de tocar el código para que pasara.
 - **Comparando resultados con los datos:** mirando que las cafeterías recomendadas tuvieran de verdad reseñas que hablaran de lo pedido, y que las explicaciones de NVIDIA se correspondieran con la reseña usada.
 - **Revisando y adaptando** las propuestas a mi código y a mi estilo. Cuando algo no lo entendía, lo preguntaba hasta entenderlo o no lo usaba.
 - Con los ficheros de CI y Docker comprobé que la sintaxis fuera válida (`docker compose config`) y ejecuté en local los mismos pasos que hace el workflow (ruff, importar `api` y `dashboard`, pytest con `MODO_IA=mock`).
 - **Mirando el resultado en la web**, no solo en la terminal: por ejemplo, la primera versión de la ficha por la API sacaba de ejemplo reseñas en italiano, y la cambié para que salgan primero las que están en español. Y al pasar el catálogo a la API vi que se estaba cargando el dataset dos veces; lo arreglé para que reutilice el del recomendador.
 - **Comprobando la memoria** del proceso de la API (`/proc/<pid>/status`) para entender el problema de Render con números en vez de suponerlo.
+- **Optimizar la memoria para el despliegue:** Claude me ayudó a que la API cupiera en los 512 MB de Render Free (cargar solo las columnas necesarias, buscador sin copias y sentimiento solo en las candidatas, `MALLOC_ARENA_MAX=2`). Lo verifiqué midiendo el `VmRSS`/`VmHWM` del worker de gunicorn en Docker antes y después (pico de 640 a 390 MB) y comparando el top-5 de cuatro búsquedas en modo libre antes y después del cambio, que salió idéntico.
 
 ---
 

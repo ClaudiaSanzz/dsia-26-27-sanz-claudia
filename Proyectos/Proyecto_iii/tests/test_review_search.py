@@ -191,3 +191,70 @@ def test_search_preferences_without_matches():
     results = search.search_preferences(["astronautas"])
 
     assert results.empty
+
+def test_search_igual_que_ordenar_todo():
+    # El buscador con índices de numpy debe dar lo mismo que calcular
+    # cosine_similarity y ordenar todas las reseñas (como antes)
+    import numpy as np
+    from sklearn.metrics.pairwise import cosine_similarity
+
+    reviews = pd.DataFrame({
+        "reviewId": list(range(1, 9)),
+        "itemId": [10, 10, 20, 20, 30, 30, 40, 40],
+        "name": ["A", "A", "B", "B", "C", "C", "D", "D"],
+        "texto_review": [
+            "Sitio tranquilo para estudiar",
+            "Muy tranquilo, buen wifi para estudiar",
+            "Brunch con amigos",
+            "Buen brunch y tartas",
+            "Matcha de especialidad",
+            "Café de especialidad",
+            "Terraza muy agradable",
+            "Mucho ruido",
+        ],
+    })
+
+    search = ReviewSearch(reviews)
+    query = "tranquilo para estudiar con wifi"
+
+    esperado = cosine_similarity(
+        search.vectorizer.transform([query]), search.vectors
+    ).ravel()
+    assert np.allclose(search.similarities(query), esperado)
+
+    results = search.search(query, top_n=3)
+    orden = np.argsort(-esperado, kind="stable")[:3]
+    assert list(results["reviewId"]) == list(reviews["reviewId"].iloc[orden])
+    assert results["similarity"].is_monotonic_decreasing
+
+
+def test_rank_predice_solo_candidatas(monkeypatch):
+    # El modelo de sentimiento solo debe recibir las mejores candidatas
+    reviews = pd.DataFrame({
+        "reviewId": list(range(1, 21)),
+        "itemId": [10] * 10 + [20] * 10,
+        "name": ["Cafe A"] * 10 + ["Cafe B"] * 10,
+        "texto_review": ["Ideal para estudiar"] * 10
+        + ["Bueno para estudiar a veces"] * 10,
+        "url_review": [f"https://example.com/review/{i}" for i in range(20)],
+    })
+    tamanos = []
+
+    class FakePredictor:
+        def predict_reviews(self, data):
+            tamanos.append(len(data))
+            data = data.copy()
+            data["sentimiento_predicho"] = "positivo"
+            return data
+
+    monkeypatch.setattr(
+        "starter.review_search.SentimentPredictor", FakePredictor
+    )
+    monkeypatch.setattr("starter.review_search.CANDIDATOS_SENTIMIENTO", 4)
+
+    search = ReviewSearch(reviews)
+    results = search.rank_cafes("estudiar")
+
+    assert tamanos == [4]
+    assert not results.empty
+    assert results["total_reviews"].tolist() == [10] * len(results)

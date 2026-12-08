@@ -12,6 +12,9 @@ services:
     environment:
       PORT: "8000"
       MODO_IA: ${MODO_IA:-mock}
+      # Limita las "arenas" de memoria de glibc: con 4 hilos de gunicorn
+      # cada una se queda con memoria que luego no devuelve
+      MALLOC_ARENA_MAX: "2"
     ports:
       - "8000:8000"
     healthcheck:
