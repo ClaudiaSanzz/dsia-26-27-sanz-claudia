@@ -5,6 +5,11 @@
 #
 # El proyecto está en la subcarpeta Proyectos/Proyecto_iii del repo, por
 # eso los dos servicios llevan rootDir.
+#
+# Está alineado con mi despliegue: web en https://cofi-web.onrender.com y
+# API en https://cofi-api-8r2m.onrender.com. El sufijo "-8r2m" lo asigna
+# Render porque el nombre cofi-api ya estaba cogido. Si alguien recrea el
+# Blueprint, le tocará otra URL y tiene que ponerla en API_URL de cofi-web.
 services:
   - type: web
     name: cofi-api
@@ -17,11 +22,14 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.13.5"
+      # En mi despliegue va con NVIDIA real. Con "mock" funciona sin clave
+      # (se puede cambiar en Environment sin tocar código)
       - key: MODO_IA
-        value: mock
+        value: real
       # Menos fragmentación de memoria con varios hilos (ver README)
       - key: MALLOC_ARENA_MAX
         value: "2"
+      # Secreto: Render la pide al crear el servicio; nunca va en el repo
       - key: NVIDIA_API_KEY
         sync: false
       - key: NVIDIA_MODEL
@@ -31,7 +39,7 @@ services:
       #   value: data/cafeterias_muestra.csv
 
   - type: web
-    name: cofi-dashboard
+    name: cofi-web
     runtime: python
     plan: free
     rootDir: Proyectos/Proyecto_iii
@@ -41,7 +49,6 @@ services:
       - key: PYTHON_VERSION
         value: "3.13.5"
       - key: API_URL
-        # URL pública de la API (la da Render al crear cofi-api). Si el
-        # nombre ya está cogido, Render le añade un sufijo: comprobarla
-        # en el panel y cambiarla aquí
-        value: https://cofi-api.onrender.com
+        # URL pública de la API. El sufijo -8r2m es el que me asignó
+        # Render; si se recrea el Blueprint, poner aquí la URL que toque
+        value: https://cofi-api-8r2m.onrender.com
