@@ -181,7 +181,11 @@ Qué fichero se usa lo decide un solo sitio, `starter/rutas.py`, en este orden: 
 
 Lo que hace el código de verdad, en orden:
 
-1. **`CafeLoader.load_csv`**: comprueba que el fichero existe (si no, `FileNotFoundError` con la ruta) y lo lee con pandas.
+1. **`CafeLoader.load_csv`**: comprueba que el fichero existe (si no, `FileNotFoundError` con la ruta) y lo lee con pandas. Para entrenar lee todas las columnas, pero **la API solo carga las que usa de verdad**. Lo hice para que cupiera en Render Free (ver sección 14):
+   - **Columnas que carga la API (12 de 16):** `reviewId`, `itemId`, `texto_review`, `rating_review`, `language`, `url_review`, `name`, `city`, `priceInterval`, `url_cafeteria`, `rating_cafeteria` y `categorias`. Las busqué con grep en `starter/`, `app/` y `web/`.
+   - **Las que no carga:** `userId`, `titulo_review`, `fecha_review` e `images`, porque no se usan en ningún sitio. `url_review` casi la quito, pero el buscador la usa como ejemplo en su agregación y, si falta, peta.
+   - **Categorías:** `name`, `city`, `priceInterval`, `categorias`, `url_cafeteria` y `language` se cargan como tipo `category`. Son textos que se repiten en cada reseña (solo hay 760 cafeterías, 1 ciudad, 3 rangos de precio, 70 combinaciones de categorías y 27 idiomas), así que pandas guarda cada valor una vez y en cada fila solo un código. `itemId` lo dejé como número: ya ocupa poco y se convierte a texto y se cruza con otras tablas en muchos sitios, así que no merecía la pena arriesgarse.
+   - Si al CSV le falta alguna columna (los tests usan CSV pequeños), simplemente no se lee y no da error.
 2. **`CafeValidator.validate_columns`**: exige que estén `texto_review`, `rating_review` e `itemId`; si falta alguna lanza `ValueError` diciendo cuáles.
 3. **`CafeValidator.remove_empty_reviews`**: elimina reseñas sin texto (`dropna` en `texto_review`).
 4. **`DataPreparation.prepare`** (solo para entrenar):

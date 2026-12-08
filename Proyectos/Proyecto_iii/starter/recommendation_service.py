@@ -13,6 +13,20 @@ from starter.recommender import CafeRecommender
 from starter.review_search import ReviewSearch
 from starter.rutas import ruta_dataset
 
+# Columnas del dataset que usa la API. userId, titulo_review, fecha_review
+# e images no se usan en ningún sitio, así que no se cargan.
+COLUMNAS_USADAS = [
+    "reviewId", "itemId", "texto_review", "rating_review", "language",
+    "url_review", "name", "city", "priceInterval", "url_cafeteria",
+    "rating_cafeteria", "categorias",
+]
+
+# Columnas con pocos valores distintos que se repiten en cada reseña
+COLUMNAS_CATEGORIA = [
+    "name", "city", "priceInterval", "categorias", "url_cafeteria",
+    "language",
+]
+
 
 class RecommendationService:
 
@@ -32,7 +46,13 @@ class RecommendationService:
 
         path = ruta_dataset()
 
-        self.reviews = CafeLoader().load_csv(path)
+        # Solo las columnas que usan los perfiles, el buscador y el
+        # catálogo; las repetidas como "category" (ver README, Despliegue)
+        self.reviews = CafeLoader().load_csv(
+            path,
+            columns=COLUMNAS_USADAS,
+            category_columns=COLUMNAS_CATEGORIA,
+        )
         self.profiles = CafeProfiles().create_profiles(
             self.reviews
         )
